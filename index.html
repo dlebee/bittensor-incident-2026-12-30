@@ -52,18 +52,19 @@
 <body>
 <main>
 <h1>Bittensor TAO drain, 30 December 2026</h1>
-<p class="sub">Working notes from public chain data. Last updated <b>06:53 UTC, 30 Dec 2026</b>. This page reloads itself every two minutes. All times are UTC. Times marked "about" are approximate.</p>
+<p class="sub">Working notes from public chain data. Last updated <b>07:18 UTC, 30 Dec 2026</b>. This page reloads itself every two minutes. All times are UTC. Times marked "about" are approximate.</p>
 <p class="sub">Independent analysis, not an official statement from Bittensor or anyone else. "Confirmed" means read directly from chain state and events. Everything else is labelled as open, as an inference, or as someone else's report.</p>
 
 <div class="card lead">
 <b>Where it stands</b>
 <ul>
-<li><b>Bittensor has stopped producing blocks.</b> The newest block is 9833943, with on-chain time 06:22:48, and the last finalized block is 9833941. This was the same on every public node we could reach (OnFinality and the Opentensor endpoints) at 06:38, 06:40 and 06:44. The nodes say they are not syncing and have peers connected. That is no new block for at least 20 minutes. Whether this is a deliberate halt is not known. No safe-mode entry was seen in state before the stall. <span class="tag ok">confirmed</span></li>
+<li><b>Bittensor has stopped producing blocks.</b> The newest block is 9833943, with on-chain time 06:22:48, and the last finalized block is 9833941. This was the same on every public node we could reach (OnFinality and the Opentensor endpoints) at 06:38, 06:40 and 06:44, and again at 07:15, with the runtime still at 604. The nodes say they are not syncing and have peers connected. That is no new block for more than 50 minutes. Whether this is a deliberate halt is not known. No safe-mode entry was seen in state before the stall. <span class="tag ok">confirmed</span></li>
 <li><b>Five accounts drained, 229,156.58 TAO.</b> A sixth is set up the same way and has not been drained. It still holds 20,371.59 TAO, and a warning could still save it. <span class="tag ok">confirmed</span></li>
 <li><b>How:</b> for each account, an unsigned "migration" call carrying a zero-knowledge proof tied one and the same post-quantum (ML-DSA-65) key to the account. That key then signed "unstake everything, transfer everything". <span class="tag ok">confirmed</span></li>
 <li><b>Most likely cause: forged zero-knowledge proofs, made possible by a publicly known flaw in the proof system Bittensor uses for key migration</b> (RISC Zero zkVM 3.1.0, advisory GHSA-2hwm-f3w3-mqh4 of 15 December). That Bittensor runs the affected version is confirmed. That the proofs were forged is an inference and has not been reproduced. <span class="tag run">inference</span></li>
 <li><b>Not the cause:</b> the sudo key (contradicted by the chain), an EVM call (no support), a break of ML-DSA itself (not needed). A leak of the accounts' own secrets is unlikely but not excluded.</li>
-<li><b>Where it went:</b> out through two bridges, then sold for ETH by one wallet, <code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code>, which held 7,364.75 ETH and 34,195 unsold wTAO at 06:21:35 and had sent nothing to an exchange. 69,161 TAO was still in the suspect's account on Bittensor when blocks stopped. <span class="tag ok">confirmed</span></li>
+<li><b>Where it went:</b> out through two bridges, then sold for ETH by one wallet, <code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code>. That wallet is now empty. It sold all its wTAO, then split the proceeds, <b>7,871.34 ETH</b>, into two brand-new wallets, half each, at 06:53:11 and 07:05:59. Both still held the full amount when read at about 07:13. <b>No mixer, no exchange deposit, no bridge so far.</b> <span class="tag ok">confirmed</span></li>
+<li><b>Still on Bittensor:</b> 69,161.30 TAO in the suspect's account <code>0x593b…d544</code>. It has not moved, because no block has been produced. <span class="tag ok">confirmed</span></li>
 </ul>
 </div>
 
@@ -87,7 +88,9 @@
   <rect class="n-ok" x="620" y="15" width="190" height="70" rx="8"/><text x="630" y="37">wTAO bridge</text><text class="s" x="630" y="55">to Ethereum</text><text class="s" x="630" y="71">139,204 wTAO minted</text>
   <rect class="n-ok" x="620" y="110" width="190" height="70" rx="8"/><text x="630" y="132">ForeverMoney wrapped TAO</text><text class="s" x="630" y="150">19,090 TAO to Base and</text><text class="s" x="630" y="166">Robinhood Chain, then Across</text>
   <rect class="n-run" x="620" y="205" width="190" height="70" rx="8"/><text x="630" y="227">NEAR Intents</text><text class="s" x="630" y="245">47.5 ETH paid out</text><text class="s" x="630" y="261">origin side not traced</text>
-  <rect class="n-ok" x="845" y="105" width="145" height="80" rx="8"/><text x="855" y="128">Selling wallet</text><text class="s" x="855" y="146">0xBace…913A</text><text class="s" x="855" y="162">sells on CoW Swap</text><text class="s" x="855" y="178">7,365 ETH held</text>
+  <rect class="n-ok" x="845" y="105" width="145" height="80" rx="8"/><text x="855" y="128">Selling wallet</text><text class="s" x="855" y="146">0xBace…913A</text><text class="s" x="855" y="162">sold on CoW Swap</text><text class="s" x="855" y="178">now empty</text>
+  <rect class="n-ok" x="845" y="207" width="145" height="80" rx="8"/><text x="855" y="229">Holding wallets</text><text class="s" x="855" y="247">0x1C56…8970</text><text class="s" x="855" y="262">0x0Cbd…fa0b</text><text class="s" x="855" y="278">7,871.34 ETH, not moved</text>
+  <path class="e" marker-end="url(#a1)" d="M917,185 V205"/>
   <path class="e" marker-end="url(#a1)" d="M95,105 V50 H213"/>
   <path class="e" marker-end="url(#a1)" d="M180,145 H413"/><text class="s" x="200" y="139">4 accounts, direct</text>
   <path class="e" marker-end="url(#a1)" d="M330,85 V96 H500 V103"/><text class="s" x="340" y="110">24,142 TAO</text>
@@ -124,22 +127,34 @@
 <tr><td class="t">04:14 to 06:14</td><td class="t">9833300 to 9833900</td><td>Balance of the EVM account at sampled blocks: 21,642, 14,603, 12,642, 4,787, 0, 9,183, 0.25, 3,797, 33,776, 12,704, then 69,730 TAO at block 9833900 (06:14:12). Its nonce had reached 46.</td></tr>
 </table></div>
 
-<h2>Totals on Ethereum (up to 06:21:35, block 26741294)</h2>
+<h2>Where the ETH is now</h2>
+<p class="sub">Read from Ethereum at about 07:13.</p>
+<div class="scroll"><table>
+<tr><th>Wallet</th><th>Holds</th><th>What happened</th></tr>
+<tr><td>Selling wallet<br><code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code></td><td class="n">0 ETH<br>no tokens</td><td>Empty on Ethereum as of block 26741557. It sold all the remaining wTAO; the last CoW Swap payouts were at 06:28 to 06:33. Then it sent everything out in the two transfers below.</td></tr>
+<tr><td>Holding wallet 1<br><code>0x1C566608EB90d524abEB06c5dC4F588EC1f38970</code></td><td class="n">3,935.6694827588 ETH</td><td>Received at 06:53:11 in <code>0x40187f495db5aac86415806254bab8a210af19be2a201e8a1ac74b6c0d51468d</code>. That transfer was the wallet's first use. It still holds the full amount and has sent nothing (as of block 26741543).</td></tr>
+<tr><td>Holding wallet 2<br><code>0x0Cbd98B201692C70594fFAFe4bFb2dbc2612fa0b</code></td><td class="n">3,935.669496410183563684 ETH</td><td>Received at 07:05:59 in <code>0x023be62b1cb35871ba29479a92fdb91ecd20c8dae8d4f1d4984eca011d5f893e</code>. That transfer was the wallet's first use. It still holds the full amount and has sent nothing (as of block 26741538).</td></tr>
+<tr><td><b>Total</b></td><td class="n"><b>7,871.34 ETH</b></td><td><b>No mixer, no exchange deposit, no bridge so far.</b></td></tr>
+</table></div>
+<p class="sub">Noise, so nobody is misled: a third party sent 1 gwei from a look-alike address, <code>0x1c569127E930E3D6b2Fa51D198e1110CBec78970</code>, which imitates the first holding wallet (address poisoning). Another third party sent zero-value text messages to the three wallets. Neither is the suspect.</p>
+
+<h2>Totals on Ethereum at 06:21:35 (history, block 26741294)</h2>
 <div class="scroll"><table>
 <tr><th>Item</th><th>Amount</th></tr>
 <tr><td>wTAO received</td><td>139,204.39 (129,254.39 minted straight to the wallet, plus 9,949.998806 forwarded by 0x1cFf…)</td></tr>
 <tr><td>wTAO sold</td><td>105,009.39 in 42 CoW Swap settlements, for 5,457.62 ETH</td></tr>
-<tr><td>wTAO still held</td><td>34,195.00</td></tr>
+<tr><td>wTAO still held then</td><td>34,195.00. All of it was sold by 06:33.</td></tr>
 <tr><td>ETH received</td><td>7,364.77: CoW Swap 5,457.62, bridged in through Across 1,859.60, NEAR Intents 47.53, first gas 0.019</td></tr>
-<tr><td>ETH held</td><td>7,364.75. The ledger reproduces the on-chain balance exactly.</td></tr>
-<tr><td>ETH sent on</td><td>None beyond 0.012 ETH of small deposits made before the theft. No transfer to an exchange.</td></tr>
+<tr><td>ETH held then</td><td>7,364.75. The ledger reproduces the on-chain balance at that block exactly.</td></tr>
+<tr><td>ETH sent on by then</td><td>None beyond 0.012 ETH of small deposits made before the theft.</td></tr>
 <tr><td>Price impact</td><td>ETH received per wTAO by hour: 0.106 in hour 04, 0.056 in hour 05, 0.020 in hour 06. First sale 0.110, latest 0.014, about 87% lower.</td></tr>
 </table></div>
 
 <h2>Addresses</h2>
 <div class="scroll"><table>
 <tr><th>Role</th><th>Address</th></tr>
-<tr><td>Selling wallet (Ethereum, Base, Robinhood Chain)</td><td><code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code></td></tr>
+<tr><td>Selling wallet (Ethereum, Base, Robinhood Chain)</td><td><code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code>. Empty on Ethereum since 07:05:59.</td></tr>
+<tr><td>Holding wallets (proceeds)</td><td><code>0x1C566608EB90d524abEB06c5dC4F588EC1f38970</code> and <code>0x0Cbd98B201692C70594fFAFe4bFb2dbc2612fa0b</code>. Each holds about 3,935.67 ETH, 7,871.34 ETH in all, and has sent nothing.</td></tr>
 <tr><td>Suspect's EVM account on Bittensor</td><td><code>0x593b5786a9f92accb59117cfef7466be4364d544</code> = <code>5FyabsKf7VWC6YWM1DqaZCAuBWYRafoDn4GRZmGZcgTx6ZtL</code>. The same EVM address also forwards wrapped TAO on Base (04:37:25) and Robinhood Chain (05:20:23).</td></tr>
 <tr><td>Fresh pass-through wallet on Bittensor</td><td><code>5GnZ9yNhFP6jvDbGEmSPpdE7cxwVN1w2N7hAKVATQ8GQgXJJ</code></td></tr>
 <tr><td>Received the first wTAO mint and forwarded it</td><td><code>0x1cFf623a8828038E7A57Da40F07429705231d52d</code>. An older address, active on 21 and 25 December, still holding about 205 ETH. Whether it belongs to the suspect is not established. It is the best lead on who this is.</td></tr>
@@ -147,7 +162,7 @@
 <tr><td>wTAO bridge accounts on Bittensor</td><td>Deposit accounts <code>5H4FMos3EMDeJakxiGLrfLLuj1EZE3BZT1YBgBDtRUdfFpWn</code> and <code>5FZKKbgPmHLBEQ3qRNRiGe9wx1VGRMK2qCp27asjpe8tN6JJ</code>. Both pass TAO on to <code>5HiveMEoW…</code>, which by flow looks like the bridge's custody account (ownership inferred from flow only).</td></tr>
 <tr><td>Holds 1,000 TAO from the suspect</td><td><code>5FVpPyWT…</code>, a new Bittensor account created at block 9833727. Owner unknown.</td></tr>
 <tr><td>Not a suspect</td><td><code>5CF6Ruq6u7DoF6TYxyaFzEuviWi7tjvJtz19XgPS2b7XDCFM</code> is named as "sender" on most wTAO mints. It is the shared account of Bittensor's EVM balance-transfer precompile, used by every EVM user. The real sender behind it is 0x593b…d544.</td></tr>
-<tr><td>Look-alike addresses to ignore</td><td><code>0xbaCe9A4AD29c26d7660013110641921F7820913A</code> and <code>0xBaceC7B3e24bF4AA9a97A6742c9Ee5b438b8113A</code> appear in zero-value and fake-token transfers. They are address-poisoning spam from third parties, not the wallet.</td></tr>
+<tr><td>Look-alike addresses to ignore</td><td><code>0xbaCe9A4AD29c26d7660013110641921F7820913A</code> and <code>0xBaceC7B3e24bF4AA9a97A6742c9Ee5b438b8113A</code> imitate the selling wallet, and <code>0x1c569127E930E3D6b2Fa51D198e1110CBec78970</code> imitates the first holding wallet. They appear in zero-value, dust and fake-token transfers. They are address-poisoning spam from third parties, not the suspect.</td></tr>
 </table></div>
 </section>
 
@@ -156,7 +171,7 @@
 <h2 class="part">Bridges: what can be blocked<small>Which routes can be stopped, by whom, and how to reach them.</small></h2>
 
 <p class="big"><b>Two bridges carry TAO out of Bittensor, and both can be stopped by their operators.</b> Everything after that is ordinary exchange and bridge plumbing with too many alternatives to block.</p>
-<div class="card"><span class="tag ok">status</span> While Bittensor produces no blocks (head 9833943 since 06:22:48, still so at 06:44) nothing can leave at all. 69,161 TAO is stuck in the suspect's account <code>0x593b…d544</code>.</div>
+<div class="card"><span class="tag ok">status</span> While Bittensor produces no blocks (head 9833943 since 06:22:48, still so at 07:15) nothing can leave at all. 69,161.30 TAO is stuck in the suspect's account <code>0x593b…d544</code>.</div>
 <p class="sub">Contacts were read on each operator's own pages unless marked otherwise. "Not found" means nothing was published; nothing here is a guess. "Can it be blocked" is our reading of what each operator has published about its own controls, not a promise that it will act. Names such as FixedFloat, NEAR Intents, Gas.zip, Relay and Robinhood Chain are the block explorer's labels.</p>
 
 <h2>Exits from Bittensor (the two that matter)</h2>
@@ -167,7 +182,7 @@
 <td>wTAO token on Ethereum <code>0x77E06c9eCCf2E797fd462A92B6D7642EF85b0A44</code><br>Mint operator <code>0x446314Fa405387e43BD265494094B497e3854CC3</code>, function <code>bridgedTo</code>, nonces 907 to 913<br>Bittensor deposit account behind the mints to 0xBace…: <code>5H4FMos3EMDeJakxiGLrfLLuj1EZE3BZT1YBgBDtRUdfFpWn</code><br>Bittensor account that took the 10,000 TAO behind the first mint: <code>5FZKKbgPmHLBEQ3qRNRiGe9wx1VGRMK2qCp27asjpe8tN6JJ</code><br>Both of those pass the TAO on to <code>5HiveMEoW…</code>, which by flow looks like the bridge's custody account on Bittensor (ownership inferred from flow only)<br>Mint recipients <code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code> and <code>0x1cFf623a8828038E7A57Da40F07429705231d52d</code></td>
 <td><b>About 139,204 wTAO</b> minted in 9 legs, 04:05:23 to 06:15:47. Between those times the operator minted for nobody else.<br>Deposited on Bittensor: 129,903.923 TAO in 8 deposits from 0x593b… (blocks 9833473 to 9833879) plus 10,000 TAO from 5GnZ9…. Less 0.5% that is 139,204.40, which matches the mints.<br><b>The TAO backing the suspect's wTAO is sitting in that custody account on Bittensor:</b> 5HiveMEoW… held 122,953.9 TAO free at the last block, after staking 17,000 at block 9833493.</td>
 <td><span class="tag ok">Yes, in practice</span></td>
-<td>Every mint is a transaction the operator signs. The operator stops it by not minting for the suspect's deposits and by withholding redemptions.<br><b>Limit:</b> the token has no pause or freeze, so the 34,195 wTAO already minted and unsold (at 06:21) cannot be frozen on Ethereum.<br><b>Ask:</b> stop mints for these deposits, hold the deposited TAO in custody, withhold redemptions for this wTAO.</td>
+<td>Every mint is a transaction the operator signs. The operator stops it by not minting for the suspect's deposits and by withholding redemptions.<br><b>Limit:</b> the token has no pause or freeze, so wTAO already minted could not be frozen on Ethereum. The suspect has since sold all of it (last sales 06:28 to 06:33), so it is now in buyers' hands.<br><b>Ask:</b> stop mints for these deposits, hold the deposited TAO in custody, withhold redemptions for this wTAO.</td>
 <td><span class="tag no">not found</span> No contact and no security.txt is published on the bridge's site. The operator is pseudonymous (named as "CreativeBuilds" by DL News, a third-party report). Fallback: ask in the Bittensor Discord, <a href="https://discord.gg/qasY3HA9F9" rel="noopener nofollow">discord.gg/qasY3HA9F9</a>.</td>
 </tr>
 <tr>
@@ -250,11 +265,12 @@
 <h2>Where the proceeds sit</h2>
 <div class="scroll"><table>
 <tr><th>What</th><th>Where</th><th>Can it be frozen?</th></tr>
-<tr><td>69,161.296 TAO</td><td>The suspect's account <code>0x593b…d544</code> on Bittensor, at the last block</td><td>Stuck while Bittensor produces no blocks. What happens to it after that is for the chain itself to decide.</td></tr>
+<tr><td>69,161.30 TAO</td><td>The suspect's account <code>0x593b…d544</code> on Bittensor. Not moved: still no new block at 07:15.</td><td>Stuck while Bittensor produces no blocks. What happens to it after that is for the chain itself to decide.</td></tr>
 <tr><td>About 139,904 TAO, deposited</td><td>The wTAO bridge's custody on Bittensor, account <code>5HiveMEoW…</code> (ownership inferred from flow only): 122,953.9 TAO free at the last block, and 17,000 staked at block 9833493</td><td>It is in the bridge operator's hands. This is the TAO behind the suspect's 139,204 wTAO, sold and unsold.</td></tr>
 <tr><td>1,000 TAO</td><td><code>5FVpPyWT…</code> on Bittensor, a new account created at block 9833727 and funded by 0x593b…</td><td>Stuck while Bittensor produces no blocks. Owner unknown.</td></tr>
-<tr><td>7,364.75 ETH</td><td><code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code> on Ethereum (at 06:21)</td><td>No. It is native ETH and nobody can freeze it. It can only be refused by an exchange or bridge when it moves.</td></tr>
-<tr><td>34,195 wTAO, unsold</td><td>The same wallet</td><td>No, the token has no freeze. The bridge operator can withhold redemption back to TAO.</td></tr>
+<tr><td>3,935.67 ETH</td><td>Holding wallet 1, <code>0x1C566608EB90d524abEB06c5dC4F588EC1f38970</code> on Ethereum, since 06:53:11</td><td>No. It is native ETH and nobody can freeze it. It can only be refused by an exchange or bridge when it moves. Not moved as of about 07:13.</td></tr>
+<tr><td>3,935.67 ETH</td><td>Holding wallet 2, <code>0x0Cbd98B201692C70594fFAFe4bFb2dbc2612fa0b</code> on Ethereum, since 07:05:59</td><td>No, for the same reason. Not moved as of about 07:13.</td></tr>
+<tr><td>Nothing</td><td>The selling wallet <code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code> on Ethereum: 0 ETH and no tokens. All its wTAO was sold by 06:33 and the ETH went to the two holding wallets.</td><td>Nothing left to freeze there.</td></tr>
 <tr><td>Small ETH dust</td><td>The same address on Base and Robinhood Chain, about 0.08 ETH on each</td><td>No.</td></tr>
 <tr><td>About 205 ETH</td><td><code>0x1cFf623a8828038E7A57Da40F07429705231d52d</code> on Ethereum</td><td>No. This is an older address and its link to the suspect is not established.</td></tr>
 </table></div>
