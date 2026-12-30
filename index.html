@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<noscript><meta http-equiv="refresh" content="120"></noscript>
+<title>Bittensor TAO drain, 30 Dec 2026: working notes</title>
+<style>
+  :root{--bg:#fbfaf7;--fg:#1c1b19;--mute:#6b675f;--line:#dedad1;--card:#ffffff;--ok:#1f7a4d;--okbg:#e3f3ea;--run:#9a6200;--runbg:#fbefd2;--open:#5d6470;--openbg:#eceef1;--no:#a23a2a;--nobg:#f8e4df;--code:#f1efe9}
+  @media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#ecebe6;--mute:#a09c93;--line:#35332e;--card:#1f1e1b;--ok:#6fd3a0;--okbg:#17352a;--run:#f0bf5a;--runbg:#3a2e12;--open:#b3bac6;--openbg:#2a2d33;--no:#f09383;--nobg:#3d1f1a;--code:#262521}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+  main{max-width:1040px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+  h2{font-size:20px;margin:36px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+  h2.part{font-size:25px;margin-top:22px;padding-top:0;border-top:0}
+  h2.part small{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:2px}
+  h3{font-size:16px;margin:18px 0 6px}
+  p{margin:8px 0}
+  a{color:inherit}
+  .sub{color:var(--mute);font-size:14px}
+  code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px;word-break:break-all}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+  .lead li{margin:6px 0}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .ok{color:var(--ok);background:var(--okbg)} .run{color:var(--run);background:var(--runbg)} .open{color:var(--open);background:var(--openbg)} .no{color:var(--no);background:var(--nobg)}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+  td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+  td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .scroll{overflow-x:auto}
+  table.wide{min-width:1240px;font-size:13.5px}
+  table.wide td:first-child{min-width:165px}
+  svg{width:100%;height:auto;display:block}
+  svg text{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg)}
+  svg .s{font-size:11.5px;fill:var(--mute)}
+  svg .n-ok{fill:var(--okbg);stroke:var(--ok)} svg .n-run{fill:var(--runbg);stroke:var(--run)} svg .n-open{fill:var(--openbg);stroke:var(--open)} svg .n-no{fill:var(--nobg);stroke:var(--no)}
+  svg .e{stroke:var(--mute);stroke-width:1.4;fill:none}
+  svg .d{stroke-dasharray:5 4}
+  .legend span{margin-right:14px}
+  details{margin:10px 0}
+  summary{cursor:pointer;color:var(--mute);font-size:14px}
+  .tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:10px 0 0;margin-top:22px;border-bottom:2px solid var(--fg)}
+  .tabbtn{display:inline-block;padding:9px 18px;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;background:var(--card);color:var(--mute);font-weight:600;text-decoration:none}
+  .tabbtn.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .panel{scroll-margin-top:60px}
+  .js .panel{display:none} .js .panel.on{display:block}
+  .big{font-size:17px}
+</style>
+</head>
+<body>
+<main>
+<h1>Bittensor TAO drain, 30 December 2026</h1>
+<p class="sub">Working notes from public chain data. Last updated <b>06:53 UTC, 30 Dec 2026</b>. This page reloads itself every two minutes. All times are UTC. Times marked "about" are approximate.</p>
+<p class="sub">Independent analysis, not an official statement from Bittensor or anyone else. "Confirmed" means read directly from chain state and events. Everything else is labelled as open, as an inference, or as someone else's report.</p>
+
+<div class="card lead">
+<b>Where it stands</b>
+<ul>
+<li><b>Bittensor has stopped producing blocks.</b> The newest block is 9833943, with on-chain time 06:22:48, and the last finalized block is 9833941. This was the same on every public node we could reach (OnFinality and the Opentensor endpoints) at 06:38, 06:40 and 06:44. The nodes say they are not syncing and have peers connected. That is no new block for at least 20 minutes. Whether this is a deliberate halt is not known. No safe-mode entry was seen in state before the stall. <span class="tag ok">confirmed</span></li>
+<li><b>Five accounts drained, 229,156.58 TAO.</b> A sixth is set up the same way and has not been drained. It still holds 20,371.59 TAO, and a warning could still save it. <span class="tag ok">confirmed</span></li>
+<li><b>How:</b> for each account, an unsigned "migration" call carrying a zero-knowledge proof tied one and the same post-quantum (ML-DSA-65) key to the account. That key then signed "unstake everything, transfer everything". <span class="tag ok">confirmed</span></li>
+<li><b>Most likely cause: forged zero-knowledge proofs, made possible by a publicly known flaw in the proof system Bittensor uses for key migration</b> (RISC Zero zkVM 3.1.0, advisory GHSA-2hwm-f3w3-mqh4 of 15 December). That Bittensor runs the affected version is confirmed. That the proofs were forged is an inference and has not been reproduced. <span class="tag run">inference</span></li>
+<li><b>Not the cause:</b> the sudo key (contradicted by the chain), an EVM call (no support), a break of ML-DSA itself (not needed). A leak of the accounts' own secrets is unlikely but not excluded.</li>
+<li><b>Where it went:</b> out through two bridges, then sold for ETH by one wallet, <code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code>, which held 7,364.75 ETH and 34,195 unsold wTAO at 06:21:35 and had sent nothing to an exchange. 69,161 TAO was still in the suspect's account on Bittensor when blocks stopped. <span class="tag ok">confirmed</span></li>
+</ul>
+</div>
+
+<nav class="tabs" role="tablist">
+<a class="tabbtn" role="tab" href="#tracking">Tracking</a>
+<a class="tabbtn" role="tab" href="#bridges">Bridges</a>
+<a class="tabbtn" role="tab" href="#why">Why</a>
+</nav>
+
+<!-- ============================ TRACKING ============================ -->
+<section class="panel" id="tracking">
+<h2 class="part">Tracking: where the TAO is going<small>What moved, through which routes, and where it sits now. Nothing here depends on knowing the cause.</small></h2>
+
+<p class="sub legend"><span><span class="tag ok">confirmed</span></span><span><span class="tag run">partly traced</span></span> Arrows follow the money.</p>
+<div class="card scroll">
+<svg viewBox="0 0 1000 295" role="img" aria-label="Flow of TAO from source accounts to the selling wallet">
+  <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--mute)"/></marker></defs>
+  <rect class="n-ok" x="10" y="105" width="170" height="80" rx="8"/><text x="20" y="128">Source accounts</text><text class="s" x="20" y="146">5 accounts drained</text><text class="s" x="20" y="162">229,156.58 TAO</text><text class="s" x="20" y="178">03:59 to 06:09</text>
+  <rect class="n-ok" x="215" y="15" width="165" height="70" rx="8"/><text x="225" y="37">Fresh wallet</text><text class="s" x="225" y="55">5GnZ9…gXJJ</text><text class="s" x="225" y="71">first account only</text>
+  <rect class="n-ok" x="415" y="105" width="170" height="80" rx="8"/><text x="425" y="128">EVM account</text><text class="s" x="425" y="146">0x593b…d544 on Bittensor</text><text class="s" x="425" y="162">219,155.6 TAO in</text><text class="s" x="425" y="178">69,161 still there</text>
+  <rect class="n-ok" x="620" y="15" width="190" height="70" rx="8"/><text x="630" y="37">wTAO bridge</text><text class="s" x="630" y="55">to Ethereum</text><text class="s" x="630" y="71">139,204 wTAO minted</text>
+  <rect class="n-ok" x="620" y="110" width="190" height="70" rx="8"/><text x="630" y="132">ForeverMoney wrapped TAO</text><text class="s" x="630" y="150">19,090 TAO to Base and</text><text class="s" x="630" y="166">Robinhood Chain, then Across</text>
+  <rect class="n-run" x="620" y="205" width="190" height="70" rx="8"/><text x="630" y="227">NEAR Intents</text><text class="s" x="630" y="245">47.5 ETH paid out</text><text class="s" x="630" y="261">origin side not traced</text>
+  <rect class="n-ok" x="845" y="105" width="145" height="80" rx="8"/><text x="855" y="128">Selling wallet</text><text class="s" x="855" y="146">0xBace…913A</text><text class="s" x="855" y="162">sells on CoW Swap</text><text class="s" x="855" y="178">7,365 ETH held</text>
+  <path class="e" marker-end="url(#a1)" d="M95,105 V50 H213"/>
+  <path class="e" marker-end="url(#a1)" d="M180,145 H413"/><text class="s" x="200" y="139">4 accounts, direct</text>
+  <path class="e" marker-end="url(#a1)" d="M330,85 V96 H500 V103"/><text class="s" x="340" y="110">24,142 TAO</text>
+  <path class="e" marker-end="url(#a1)" d="M380,40 H618"/><text class="s" x="392" y="33">10,000 TAO, wTAO goes via 0x1cFf…</text>
+  <path class="e" marker-end="url(#a1)" d="M585,130 H600 V62 H618"/>
+  <path class="e" marker-end="url(#a1)" d="M585,145 H618"/>
+  <path class="e d" marker-end="url(#a1)" d="M585,160 H600 V240 H618"/>
+  <path class="e" marker-end="url(#a1)" d="M810,50 H828 V130 H843"/>
+  <path class="e" marker-end="url(#a1)" d="M810,145 H843"/>
+  <path class="e" marker-end="url(#a1)" d="M810,240 H828 V160 H843"/>
+</svg>
+</div>
+<p class="sub">Which of these routes can be stopped, and who to tell, is on the <a href="#bridges">Bridges</a> tab.</p>
+
+<h2>The suspect's account on Bittensor</h2>
+<p class="sub">From the transfer events of every block from 9832800 to 9833943, with the balance read from state at the last block.</p>
+<div class="scroll"><table>
+<tr><th>Item</th><th>TAO</th><th>Detail</th></tr>
+<tr><td>In</td><td class="n">219,155.581</td><td>Five transfers (blocks 9833262, 9833545, 9833695, 9833779, 9833875): 24,142 from the fresh wallet 5GnZ9…, the rest straight from four source accounts. A further 10,000 TAO never touched this account: it went 5GnZ9… to <code>5FZKKbgPmHLBEQ3qRNRiGe9wx1VGRMK2qCp27asjpe8tN6JJ</code> and on into the wTAO bridge.</td></tr>
+<tr><td>Out, to the wTAO bridge</td><td class="n">129,903.923</td><td>Eight deposits through the balance-transfer precompile (<code>0x…0800</code>) to the wTAO deposit account <code>5H4FMos3EMDeJakxiGLrfLLuj1EZE3BZT1YBgBDtRUdfFpWn</code>, blocks 9833473 to 9833879.</td></tr>
+<tr><td>Out, to the ForeverMoney route</td><td class="n">19,090.000</td><td>In 37 calls, to <code>5D5NjAsz8fwaGVdHZW3zhA3846MercYspxbd4ZU8TJt9wba2</code>, the Substrate side of that bridge's hub contract.</td></tr>
+<tr><td>Out, elsewhere</td><td class="n">1,000.000</td><td>To <code>5FVpPyWT…</code>, a new account created at block 9833727. It still holds the 1,000 TAO. Owner unknown.</td></tr>
+<tr><td>Still there</td><td class="n">69,161.296</td><td>Balance at the last block (nonce 48). While no blocks are produced it cannot move.</td></tr>
+</table></div>
+
+<h2>Movements on Bittensor after the drain</h2>
+<div class="scroll"><table>
+<tr><th>Time</th><th>Block</th><th>What the chain shows</th></tr>
+<tr><td class="t">04:01:48</td><td class="t">9833238</td><td>Fresh wallet <code>5GnZ9yNhFP6jvDbGEmSPpdE7cxwVN1w2N7hAKVATQ8GQgXJJ</code> sends 10,000 TAO to new account 5FZKKbg…, which passes it on to <code>5HiveMEoW…</code> (by flow, the wTAO bridge's custody account; an inference). At 04:05:23 the wTAO bridge mints 9,949.998806 wTAO naming 5GnZ9… as sender.</td></tr>
+<tr><td class="t">04:05:12</td><td class="t">9833255</td><td>5GnZ9… sends 1 TAO to <code>5FyabsKf7VWC6YWM1DqaZCAuBWYRafoDn4GRZmGZcgTx6ZtL</code>, the Substrate side of EVM address <code>0x593b5786a9f92accb59117cfef7466be4364d544</code>. This creates that account.</td></tr>
+<tr><td class="t">04:06:36</td><td class="t">9833262</td><td>5GnZ9… sends everything it has left, 24,141.988 TAO, to the same EVM account, and has been empty since (3 transactions in total).</td></tr>
+<tr><td class="t">04:06:12<br>04:08:12</td><td class="t">9833260<br>9833270</td><td>0x593b… calls the ForeverMoney hub contract with 0.99 TAO, then 2,500 TAO. The TAO is staked, a wrapped token is minted and handed to the cross-chain bridge, with 0xBace… named as recipient.</td></tr>
+<tr><td class="t">05:52:00</td><td class="t">9833789</td><td>0x593b… sends 20,000 TAO through the balance-transfer precompile to the wTAO deposit account 5H4FMos3…. The matching mint follows at 05:57:35.</td></tr>
+<tr><td class="t">04:14 to 06:14</td><td class="t">9833300 to 9833900</td><td>Balance of the EVM account at sampled blocks: 21,642, 14,603, 12,642, 4,787, 0, 9,183, 0.25, 3,797, 33,776, 12,704, then 69,730 TAO at block 9833900 (06:14:12). Its nonce had reached 46.</td></tr>
+</table></div>
+
+<h2>Totals on Ethereum (up to 06:21:35, block 26741294)</h2>
+<div class="scroll"><table>
+<tr><th>Item</th><th>Amount</th></tr>
+<tr><td>wTAO received</td><td>139,204.39 (129,254.39 minted straight to the wallet, plus 9,949.998806 forwarded by 0x1cFf…)</td></tr>
+<tr><td>wTAO sold</td><td>105,009.39 in 42 CoW Swap settlements, for 5,457.62 ETH</td></tr>
+<tr><td>wTAO still held</td><td>34,195.00</td></tr>
+<tr><td>ETH received</td><td>7,364.77: CoW Swap 5,457.62, bridged in through Across 1,859.60, NEAR Intents 47.53, first gas 0.019</td></tr>
+<tr><td>ETH held</td><td>7,364.75. The ledger reproduces the on-chain balance exactly.</td></tr>
+<tr><td>ETH sent on</td><td>None beyond 0.012 ETH of small deposits made before the theft. No transfer to an exchange.</td></tr>
+<tr><td>Price impact</td><td>ETH received per wTAO by hour: 0.106 in hour 04, 0.056 in hour 05, 0.020 in hour 06. First sale 0.110, latest 0.014, about 87% lower.</td></tr>
+</table></div>
+
+<h2>Addresses</h2>
+<div class="scroll"><table>
+<tr><th>Role</th><th>Address</th></tr>
+<tr><td>Selling wallet (Ethereum, Base, Robinhood Chain)</td><td><code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code></td></tr>
+<tr><td>Suspect's EVM account on Bittensor</td><td><code>0x593b5786a9f92accb59117cfef7466be4364d544</code> = <code>5FyabsKf7VWC6YWM1DqaZCAuBWYRafoDn4GRZmGZcgTx6ZtL</code>. The same EVM address also forwards wrapped TAO on Base (04:37:25) and Robinhood Chain (05:20:23).</td></tr>
+<tr><td>Fresh pass-through wallet on Bittensor</td><td><code>5GnZ9yNhFP6jvDbGEmSPpdE7cxwVN1w2N7hAKVATQ8GQgXJJ</code></td></tr>
+<tr><td>Received the first wTAO mint and forwarded it</td><td><code>0x1cFf623a8828038E7A57Da40F07429705231d52d</code>. An older address, active on 21 and 25 December, still holding about 205 ETH. Whether it belongs to the suspect is not established. It is the best lead on who this is.</td></tr>
+<tr><td>Source accounts</td><td>Listed on the <a href="#accounts">Why</a> tab.</td></tr>
+<tr><td>wTAO bridge accounts on Bittensor</td><td>Deposit accounts <code>5H4FMos3EMDeJakxiGLrfLLuj1EZE3BZT1YBgBDtRUdfFpWn</code> and <code>5FZKKbgPmHLBEQ3qRNRiGe9wx1VGRMK2qCp27asjpe8tN6JJ</code>. Both pass TAO on to <code>5HiveMEoW…</code>, which by flow looks like the bridge's custody account (ownership inferred from flow only).</td></tr>
+<tr><td>Holds 1,000 TAO from the suspect</td><td><code>5FVpPyWT…</code>, a new Bittensor account created at block 9833727. Owner unknown.</td></tr>
+<tr><td>Not a suspect</td><td><code>5CF6Ruq6u7DoF6TYxyaFzEuviWi7tjvJtz19XgPS2b7XDCFM</code> is named as "sender" on most wTAO mints. It is the shared account of Bittensor's EVM balance-transfer precompile, used by every EVM user. The real sender behind it is 0x593b…d544.</td></tr>
+<tr><td>Look-alike addresses to ignore</td><td><code>0xbaCe9A4AD29c26d7660013110641921F7820913A</code> and <code>0xBaceC7B3e24bF4AA9a97A6742c9Ee5b438b8113A</code> appear in zero-value and fake-token transfers. They are address-poisoning spam from third parties, not the wallet.</td></tr>
+</table></div>
+</section>
+
+<!-- ============================ BRIDGES ============================ -->
+<section class="panel" id="bridges">
+<h2 class="part">Bridges: what can be blocked<small>Which routes can be stopped, by whom, and how to reach them.</small></h2>
+
+<p class="big"><b>Two bridges carry TAO out of Bittensor, and both can be stopped by their operators.</b> Everything after that is ordinary exchange and bridge plumbing with too many alternatives to block.</p>
+<div class="card"><span class="tag ok">status</span> While Bittensor produces no blocks (head 9833943 since 06:22:48, still so at 06:44) nothing can leave at all. 69,161 TAO is stuck in the suspect's account <code>0x593b…d544</code>.</div>
+<p class="sub">Contacts were read on each operator's own pages unless marked otherwise. "Not found" means nothing was published; nothing here is a guess. "Can it be blocked" is our reading of what each operator has published about its own controls, not a promise that it will act. Names such as FixedFloat, NEAR Intents, Gas.zip, Relay and Robinhood Chain are the block explorer's labels.</p>
+
+<h2>Exits from Bittensor (the two that matter)</h2>
+<div class="scroll"><table class="wide">
+<tr><th>Route</th><th>Identifiers</th><th>Amount so far</th><th>Can it be blocked?</th><th>How</th><th>Contact</th></tr>
+<tr>
+<td><b>wTAO bridge</b><br>Bittensor to Ethereum (taobridge.xyz). TAO deposited on Bittensor is matched by Wrapped TAO minted on Ethereum by the bridge operator.</td>
+<td>wTAO token on Ethereum <code>0x77E06c9eCCf2E797fd462A92B6D7642EF85b0A44</code><br>Mint operator <code>0x446314Fa405387e43BD265494094B497e3854CC3</code>, function <code>bridgedTo</code>, nonces 907 to 913<br>Bittensor deposit account behind the mints to 0xBace…: <code>5H4FMos3EMDeJakxiGLrfLLuj1EZE3BZT1YBgBDtRUdfFpWn</code><br>Bittensor account that took the 10,000 TAO behind the first mint: <code>5FZKKbgPmHLBEQ3qRNRiGe9wx1VGRMK2qCp27asjpe8tN6JJ</code><br>Both of those pass the TAO on to <code>5HiveMEoW…</code>, which by flow looks like the bridge's custody account on Bittensor (ownership inferred from flow only)<br>Mint recipients <code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code> and <code>0x1cFf623a8828038E7A57Da40F07429705231d52d</code></td>
+<td><b>About 139,204 wTAO</b> minted in 9 legs, 04:05:23 to 06:15:47. Between those times the operator minted for nobody else.<br>Deposited on Bittensor: 129,903.923 TAO in 8 deposits from 0x593b… (blocks 9833473 to 9833879) plus 10,000 TAO from 5GnZ9…. Less 0.5% that is 139,204.40, which matches the mints.<br><b>The TAO backing the suspect's wTAO is sitting in that custody account on Bittensor:</b> 5HiveMEoW… held 122,953.9 TAO free at the last block, after staking 17,000 at block 9833493.</td>
+<td><span class="tag ok">Yes, in practice</span></td>
+<td>Every mint is a transaction the operator signs. The operator stops it by not minting for the suspect's deposits and by withholding redemptions.<br><b>Limit:</b> the token has no pause or freeze, so the 34,195 wTAO already minted and unsold (at 06:21) cannot be frozen on Ethereum.<br><b>Ask:</b> stop mints for these deposits, hold the deposited TAO in custody, withhold redemptions for this wTAO.</td>
+<td><span class="tag no">not found</span> No contact and no security.txt is published on the bridge's site. The operator is pseudonymous (named as "CreativeBuilds" by DL News, a third-party report). Fallback: ask in the Bittensor Discord, <a href="https://discord.gg/qasY3HA9F9" rel="noopener nofollow">discord.gg/qasY3HA9F9</a>.</td>
+</tr>
+<tr>
+<td><b>ForeverMoney wrapped TAO</b><br>Bittensor EVM to Base and Robinhood Chain (chain id 4663), carried by a Chainlink CCIP-style message.</td>
+<td>Outbound hub on Bittensor EVM <code>0xd5fa238aa4177f6c1341491969d9cbeec94eed69</code>, selector <code>0x46101418</code> (named as the current hub in the project's audit report)<br>Its Substrate side <code>5D5NjAsz8fwaGVdHZW3zhA3846MercYspxbd4ZU8TJt9wba2</code><br>TAO "AlphaToken" on Bittensor EVM <code>0xc5b6c1632d34901239396f5e1bde54b342900256</code><br>Token on Base and Robinhood Chain <code>0xf3081494B87e8D5fb7960f066E931D1D0e6E3d67</code>, symbol TAO<br>Owner of the pools and of the Base token admin: 2-of-3 Safe <code>0xADF60fcC63217961c931d57f1dCE2C5d70Af3546</code><br>Destination chain selector in the call data <code>0xdda641cfe44aff82</code><br>Sender <code>0x593b5786a9f92accb59117cfef7466be4364d544</code>, recipient <code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code><br>Example: Bittensor EVM <code>0x95ba01795d40a9ad8cae5f1814f6fce6628df19c3f94b6d09fdaeef6076b02ab</code> (04:08:12, 2,500 TAO), matched on Base by <code>0x707e700d8c70398302f86b160521ec316e9a7862cf724dfe86c97971040b3522</code> (04:08:42)</td>
+<td><b>19,090 TAO</b> sent from the suspect's account in 37 calls, first at 04:06:12.<br>Listed by the explorer on the far side: Base 7,050.61 TAO received, 6,165.84 sold; Robinhood Chain 9,034.41 received, all sold. The Base side does not fully reconcile yet.</td>
+<td><span class="tag ok">Yes</span></td>
+<td>The 2-of-3 Safe has <code>guardianPause</code> (2 days at most), <code>adminHold</code> and pool rate limits.<br><b>Limit:</b> the project's audit report says <code>bridgeTokenOut</code> ignores the pause, so setting the rate limits to zero on both lanes is the safer lever.<br><b>Ask:</b> pause, set both lanes' rate limits to zero, say how much of this TAO is still staked behind the wrapper.<br>Chainlink carries the message but the rate limits belong to the pool owner, not to Chainlink. Ask Chainlink to keep the message records and to press the pool owner.</td>
+<td>Telegram <a href="https://t.me/forevermoney_ai" rel="noopener nofollow">t.me/forevermoney_ai</a><br>X <a href="https://x.com/forevermoney_ai" rel="noopener nofollow">x.com/forevermoney_ai</a><br>Site <a href="https://forevermoney.ai" rel="noopener nofollow">forevermoney.ai</a>. No security email is published.<br><b>Careful:</b> forever.money is an unrelated site. Do not use it.<br>Chainlink CCIP: <a href="https://chain.link/security" rel="noopener nofollow">chain.link/security</a> (HackerOne, Immunefi).</td>
+</tr>
+</table></div>
+
+<details><summary>wTAO mints for the suspect, one line per transaction</summary>
+<div class="scroll"><table>
+<tr><th>Time</th><th>wTAO</th><th>Minted to</th><th>Ethereum transaction</th></tr>
+<tr><td class="t">04:05:23</td><td class="n">9,949.998806</td><td>0x1cFf…d52d, forwarded whole to 0xBace… at 04:42:59 in <code>0xe35979a03fb65e68696f1e3747d1caed24440f464c80ca910e88b46bffd15199</code></td><td><code>0x28aaf95292eabaa6cf9a263cb877d9f17fb7717109e1368d1770eb4adf0303c2</code></td></tr>
+<tr><td class="t">04:55:35</td><td class="n">6,964.998806</td><td>0xBace…913A</td><td><code>0x998d403457ffe1cb3af5a61ab1f0e63e203346551cbe74f8620c4bc998091e98</code></td></tr>
+<tr><td class="t">05:06:23</td><td class="n">3,995.841899<br>9,949.998806</td><td>0xBace…913A</td><td><code>0xf474c626688aa1fafcaeb9021524605a590a2c90ddabbb2c822ceed438ad9c68</code></td></tr>
+<tr><td class="t">05:16:35</td><td class="n">9,949.998806<br>8,843.558806</td><td>0xBace…913A</td><td><code>0xdfd43bf96dacebe9ab6a6efad7952f0e5c8ccba65c07727ec0b6890911e1afd9</code></td></tr>
+<tr><td class="t">05:37:23</td><td class="n">19,899.998806</td><td>0xBace…913A</td><td><code>0x344ba61a92eb9e766a6eb9fe2838722a0afebcd53353c4bfb1a77927fd3aa87c</code></td></tr>
+<tr><td class="t">05:57:35</td><td class="n">19,899.998806</td><td>0xBace…913A</td><td><code>0x6e55a1d04c3300c568b65f8a71e5dab5d04a00e80b6ecd39877c188a8780fa0b</code></td></tr>
+<tr><td class="t">06:15:47</td><td class="n">49,749.998806</td><td>0xBace…913A</td><td><code>0x542e9ae0d5e00e98112f59f7a1e9df46d73ea128e7fd684b38aea23212104b29</code></td></tr>
+</table></div>
+</details>
+
+<h2>After the TAO is off Bittensor (slows the suspect, does not stop them)</h2>
+<div class="scroll"><table class="wide">
+<tr><th>Venue</th><th>Role here and identifiers</th><th>What it can do</th><th>What to ask</th><th>Contact</th></tr>
+<tr>
+<td><b>CoW Swap</b><br>CoW DAO; interface by CoW Hosting Limited</td>
+<td>Where the wTAO and wrapped TAO are sold for ETH, on Ethereum, Base and Robinhood Chain. Settlement contract on Ethereum <code>0x9008D19f58AAbD9eD0D60971565AA8510560ab41</code>. Seller <code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code>. On Ethereum 105,009.39 wTAO sold in 42 settlements for 5,457.62 ETH up to 06:21:35, first at 04:44:35 (<code>0x5df69de488e15f643c36e44c552b26076b6d8f752cdfe30d1d491fdbce677228</code>).</td>
+<td>Its order book has a banned-users list. There is no contract pause. The suspect can sell on any other exchange.</td>
+<td>Ban the selling addresses.</td>
+<td>Immunefi form; legal@cow.fi; Discord <a href="https://discord.com/invite/cowprotocol" rel="noopener nofollow">discord.com/invite/cowprotocol</a>. Sources: <a href="https://cow.fi/legal/cowswap-terms" rel="noopener nofollow">cow.fi/legal/cowswap-terms</a>, <a href="https://docs.cow.fi" rel="noopener nofollow">docs.cow.fi</a>.</td>
+</tr>
+<tr>
+<td><b>Across</b><br>Risk Labs</td>
+<td>Brings the ETH from Base and Robinhood Chain to Ethereum. Depositor is the selling wallet itself. 1,859.60 ETH in 26 payouts from 04:22:11; only 2 of the 26 were decoded for their origin chain. Deposit on Base via <code>store()</code> on <code>0xC3C54DEB984E847949CB0400e0baDA8103e1F069</code>, for example <code>0x4b8519a5450b88533d32a46c3860a1ac027fa16876fca4fd7b58ece2440df96b</code> (542 ETH, 04:21:56). On Ethereum: relayer <code>0x07aE8551Be970cB1cCa11Dd7a11F47Ae82e70E67</code>, gateway <code>0x998d7c178A1F9607b47eA3A8e22426451b3ce707</code>, executor <code>0x9e64D18073CD8eC20e2680124D0551BA1629FA20</code>. Example payouts <code>0x051ca376f84aad2e4e97714a6691466346aed2332e114a2382da5163388f4319</code> (541.71 ETH from Base) and <code>0x64d2dffa41b06e70d6e5d9723347675da8e3bbda730d96c6b7b746eb5a500198</code> (19.59 ETH from chain 4663).</td>
+<td>Pool-wide <code>pauseDeposits</code> and <code>pauseFills</code> only. No per-address block was found.</td>
+<td>Flag the depositor addresses. Keep the logs.</td>
+<td>bugs@across.to, from <a href="https://across.to/.well-known/security.txt" rel="noopener nofollow">across.to/.well-known/security.txt</a></td>
+</tr>
+<tr>
+<td><b>NEAR Intents</b></td>
+<td>One payout of 47.527716 ETH at 06:15:35 from <code>0x2CfF890f0378a11913B6129B2E97417a2c302680</code>, transaction <code>0x5ad455917f8e4b0f9d3f4f357fcae544af1ac512f7ba6f5da83bea275982efb2</code>. What was sold for it, and on which chain, is not visible from Ethereum.</td>
+<td>Can pause or delay per chain, token or destination.</td>
+<td>Flag the payout addresses. Identify the order behind this payout.</td>
+<td>Law-enforcement portal <a href="https://app.kodexglobal.com/nearintents/signin" rel="noopener nofollow">app.kodexglobal.com/nearintents/signin</a>; AML portal <a href="https://aml.near-intents.org/" rel="noopener nofollow">aml.near-intents.org</a>. Source: <a href="https://docs.near-intents.org/security-compliance/risk-and-compliance" rel="noopener nofollow">docs.near-intents.org</a>.</td>
+</tr>
+<tr>
+<td><b>Relay</b></td>
+<td>Two test deposits before the theft: <code>0xef1f8bb6ad431e5e3799175dd2dccae8e2600ada348d6b89789abc4625cfc63b</code> (02:57:47, 0.002 ETH) and <code>0x7642e6f496fcd000a85755de7fff174b9442d20e19839c19a7e479dc4a3d5f50</code> (02:58:11, 0.003 ETH) into its depository (<code>0x4cD00E38…</code>). Destination chains not determined.</td>
+<td>Internal address blocklist.</td>
+<td>Blocklist the addresses. Say where those two deposits went.</td>
+<td>support@relay.link, from <a href="https://relay.link/.well-known/security.txt" rel="noopener nofollow">relay.link/.well-known/security.txt</a></td>
+</tr>
+<tr>
+<td><b>Mayan</b> and <b>LI.FI</b><br>LI.FI Service GmbH</td>
+<td>One test deposit toward Solana before the theft: <code>0x979924bbd89f4e51fdd1f2e69bb48f8f154a88bad81ba5a4f969969bd4522861</code> (03:02:47, 0.003 ETH). The receiver field converts to Solana address <code>3NJA74D4iPE5iC2oRMUCkGhKvvwSY4LCtcSFA5BXBFFs</code>, not confirmed on Solana.</td>
+<td>Mayan: address blocklists. LI.FI: nothing published.</td>
+<td>Mayan: blocklist the addresses. LI.FI: keep the logs.</td>
+<td>Mayan: support@mayan.finance; Discord <a href="https://discord.com/invite/MayanFinance" rel="noopener nofollow">discord.com/invite/MayanFinance</a>.<br>LI.FI: <a href="https://help.li.fi/" rel="noopener nofollow">help.li.fi</a>; legal@li.finance.</td>
+</tr>
+<tr>
+<td><b>Gas.zip</b><br>Size Research, Inc.</td>
+<td>One test deposit before the theft: <code>0xe7d984dc6995defd62a6045da6913fdfab827340e580d3e2764d50a7a829f17c</code> (02:56:59, 0.001947 ETH) to <code>0x2a37D63EAdFe4b4682a3c28C1c2cD4F109Cc2762</code>. It appears to have paid for gas on Base (an inference).</td>
+<td>Nothing published.</td>
+<td>Keep the logs.</td>
+<td>admin@gas.zip; Discord <a href="https://discord.com/invite/gasdotzip" rel="noopener nofollow">discord.com/invite/gasdotzip</a></td>
+</tr>
+<tr>
+<td><b>FixedFloat</b></td>
+<td>Paid the selling wallet's first gas: 0.01914528 ETH at 02:52:23 from <code>0x4E5B2e1dc63F6b91cb6Cd759936495434C7e972F</code> (explorer label "Hot Wallet 2"), transaction <code>0x992aa900a91da700b69172773f31c6398c1050fd87a516babf1735b609685ad5</code>. This is the wallet's first transaction, 15 minutes before the first key was attached on Bittensor.</td>
+<td>Holds the order record: what was paid in, from which address and chain.</td>
+<td>Keep the order records for this payout.</td>
+<td>help@fixedfloat.com; legal@fixedfloat.com (law enforcement); compliance@fixedfloat.com; <a href="https://ff.io/support" rel="noopener nofollow">ff.io/support</a></td>
+</tr>
+</table></div>
+
+<h2>Where the proceeds sit</h2>
+<div class="scroll"><table>
+<tr><th>What</th><th>Where</th><th>Can it be frozen?</th></tr>
+<tr><td>69,161.296 TAO</td><td>The suspect's account <code>0x593b…d544</code> on Bittensor, at the last block</td><td>Stuck while Bittensor produces no blocks. What happens to it after that is for the chain itself to decide.</td></tr>
+<tr><td>About 139,904 TAO, deposited</td><td>The wTAO bridge's custody on Bittensor, account <code>5HiveMEoW…</code> (ownership inferred from flow only): 122,953.9 TAO free at the last block, and 17,000 staked at block 9833493</td><td>It is in the bridge operator's hands. This is the TAO behind the suspect's 139,204 wTAO, sold and unsold.</td></tr>
+<tr><td>1,000 TAO</td><td><code>5FVpPyWT…</code> on Bittensor, a new account created at block 9833727 and funded by 0x593b…</td><td>Stuck while Bittensor produces no blocks. Owner unknown.</td></tr>
+<tr><td>7,364.75 ETH</td><td><code>0xBace839997FeAa8BDB0E2cA9485D8D4cFbFc913A</code> on Ethereum (at 06:21)</td><td>No. It is native ETH and nobody can freeze it. It can only be refused by an exchange or bridge when it moves.</td></tr>
+<tr><td>34,195 wTAO, unsold</td><td>The same wallet</td><td>No, the token has no freeze. The bridge operator can withhold redemption back to TAO.</td></tr>
+<tr><td>Small ETH dust</td><td>The same address on Base and Robinhood Chain, about 0.08 ETH on each</td><td>No.</td></tr>
+<tr><td>About 205 ETH</td><td><code>0x1cFf623a8828038E7A57Da40F07429705231d52d</code> on Ethereum</td><td>No. This is an older address and its link to the suspect is not established.</td></tr>
+</table></div>
+
+<h2>The chain itself</h2>
+<p>Bittensor: "Report a vulnerability" at <a href="https://github.com/RaoFoundation/subtensor/security" rel="noopener nofollow">github.com/RaoFoundation/subtensor/security</a>, and the Discord at <a href="https://discord.gg/qasY3HA9F9" rel="noopener nofollow">discord.gg/qasY3HA9F9</a>. The runtime has a safe-mode pallet; it had not been entered at the last state read. What to give them: the list of accounts bound to the suspect's key commitment, on the <a href="#accounts">Why</a> tab, including the one that is bound and not yet drained. That account, <code>5GYLM5xLj3rDmMLCYeagfbZG8Pa7V3jaxFGcPyzYc6YR7iYC</code>, still holds 20,370.587 TAO staked.</p>
+</section>
+
+<!-- ============================== WHY ============================== -->
+<section class="panel" id="why">
+<h2 class="part">Why: how the accounts were opened<small>The cause. The on-chain steps are confirmed. The forged-proof explanation is an inference that fits a published flaw. It has not been reproduced.</small></h2>
+
+<div class="card lead">
+<p class="big"><b>Most likely cause: forged zero-knowledge proofs, made possible by a publicly known flaw in the proof system Bittensor uses for key migration.</b> <span class="tag run">inference</span></p>
+<p><b>Confirmed</b></p>
+<ul>
+<li>Bittensor's migration call verifies a RISC Zero zkVM receipt. The release-604 commit pins <code>risc0-zkvm 3.1.0</code> and <code>risc0-circuit-recursion 4.1.0</code> (Cargo.lock at commit <code>2f8b4f682</code>).</li>
+<li>RISC Zero published a Critical advisory on 15 December 2026, <a href="https://github.com/risc0/risc0/security/advisories/GHSA-2hwm-f3w3-mqh4" rel="noopener nofollow">GHSA-2hwm-f3w3-mqh4</a>, "Forged receipts in RISC Zero zkVM 3.1.0 and earlier through three under-constrained circuits". It covers risc0-zkvm below 3.2.0 and risc0-circuit-recursion below 4.2.0. It says a prover can produce receipts that verify for an arbitrary image ID, journal and exit code, and it names the lift, join, resolve, union and identity programs. The fix is 3.2.0.</li>
+<li>The two on-chain proofs we read (the migrate extrinsics in blocks 9832964 and 9833777) are 223,298-byte succinct receipts with different seals. The journal carries the victim's address, scheme 0 (sr25519 mini-secret), the commitment <code>6d02bcd2…fb72</code> and the chain's genesis hash. The claim names the pinned mini-secret guest image, exit Halted(0), no assumptions. The control ID is that of the recursion "identity" program of circuit version 4.1.0.</li>
+<li>Bittensor's own checks read as correct. Image ID, journal digest, exit code and empty assumptions are all bound. Fake or dev-mode receipts cannot pass. The guest program asserts that the derived public key equals the address. The weakness is in the proof system version, not in that logic.</li>
+</ul>
+<p><b>Inference:</b> the receipts are forged. Two reasons. The project's own prover produces a different receipt shape (lift and join, full journal), while these end in the identity program with a claim that looks hand-built. And anyone holding a victim's mini-secret could simply have signed with it.</p>
+<p><b>Not proven:</b> nobody has reproduced the forgery here, and the victims have not confirmed that their secrets were safe.</p>
+<p><b>What would fix it:</b> upgrade the verifier to risc0-zkvm 3.2.0 and circuits 4.2.0, or disable the unsigned migrate calls, before the chain resumes. The sixth bound account (<code>5GYLM5x…</code>) needs its commitment cleared.</p>
+</div>
+
+<h3>The sequence, shown on the first account</h3>
+<div class="scroll"><table>
+<tr><th>Time</th><th>Block</th><th>What the chain shows</th></tr>
+<tr><td class="t">long before</td><td class="t">3,000,000 to 9,830,000</td><td>Account <code>5G6XXKA1VYNQUYENJYjPvAzpms5p2m1kBZAtz7w5m9M1Wztn</code> already existed at block 3,000,000 (nonce 9). Its nonce was 11 at blocks 7,000,000, 9,000,000, 9,700,000 and 9,830,000, so it sent nothing in that whole span. Free balance 1.0 TAO; the rest was staked.</td></tr>
+<tr><td class="t">03:07:00</td><td class="t">9832964</td><td><b>Step 1, key commitment bound.</b> An <b>unsigned</b> extrinsic, <code>PqKeys.migrate_with_commitment(address = 5G6XX…, commitment = { MlDsa65, 0x6d02bcd2e91844ba383cf7cead4b44d3d5764f2648b1f4a72354711b1cbbfb72 }, proof)</code>. The extrinsic is 223,370 bytes, almost all of it the proof. The chain emits <code>PqKeys.PqCommitmentBound</code> for the account. The account's own nonce does not move, so the account did not sign anything.</td></tr>
+<tr><td class="t">03:07:12</td><td class="t">9832965</td><td><b>Step 2, key revealed.</b> The next block carries an extrinsic "from" the account (nonce 11) signed with the variant <code>PqMlDsa65Reveal</code>, 5,375 bytes, which includes the full ML-DSA-65 public key. The chain emits <code>PqKeys.PqKeyRevealed { account: 5G6XX…, scheme: MlDsa65 }</code>. The call itself only sends 0.999 TAO to the fresh wallet 5GnZ9….</td></tr>
+<tr><td class="t">03:59:48</td><td class="t">9833228</td><td><b>Step 3, the key signs the drain.</b> The account (nonce 12), now signing with variant <code>PqMlDsa65</code>, sends <code>Utility.batch_all [ SubtensorModule.remove_stake_full_limit(netuid 0), Balances.transfer_all → 5GnZ9… ]</code>. 34,141.988 TAO is unstaked and 34,141.989 TAO transferred. Extrinsic hash <code>0xd91f2bb117db75989f4da8e61540a2d0c3e48df3f83684ef580dc25605c6b56b</code>.</td></tr>
+<tr><td class="t">05:49:36<br>05:50:00</td><td class="t">9833777<br>9833779</td><td><b>Same again, faster.</b> Account <code>5H7Tdwq3yVtv9NqdMuBmw8wQeoHVSP3VGXHKV3xwULqDt73C</code> is bound to the <b>same commitment hash</b> at block 9833777. Two blocks later one extrinsic reveals the key and moves 31,429.5 TAO straight to the suspect's EVM account. This account's nonce had been 19 at blocks 7,000,000, 9,000,000, 9,830,000 and 9833778.</td></tr>
+</table></div>
+
+<h3 id="accounts">Accounts bound to the suspect's key commitment</h3>
+<p>Every bind was an unsigned migration call, and every one used the same commitment, <code>0x6d02bcd2…fb72</code>. At the last block (9833943) only 9 accounts on the whole chain had a post-quantum key, and <b>five of them hold this one key</b>. All five have been emptied: <b>229,156.58 TAO taken</b>.</p>
+<div class="card"><span class="tag run">still at risk</span> <b>A sixth account is bound to the commitment, but the key has not been revealed on it and it has not been drained.</b> <code>5GYLM5xLj3rDmMLCYeagfbZG8Pa7V3jaxFGcPyzYc6YR7iYC</code> still holds 20,370.587 TAO staked (netuid 0) and 1.000001 TAO free, 20,371.59 in all. The suspect sent it 1 TAO at block 9833764, which looks like fee money for the reveal (an inference). If the chain resumes unpatched, it can be emptied in one transaction. This is the account a warning could still save.</div>
+<div class="scroll"><table style="min-width:940px;font-size:13.5px">
+<tr><th>Account</th><th>Bound</th><th>Revealed</th><th>Drained</th><th>Unstaked</th><th>Sent out</th><th>To</th><th>Left at the last block</th></tr>
+<tr><td><code>5G6XXKA1VYNQUYENJYjPvAzpms5p2m1kBZAtz7w5m9M1Wztn</code><br><span class="sub">nonce 13</span></td><td class="t">9832964<br>03:07:00</td><td class="t">9832965<br>03:07:12</td><td class="t">9833228<br>03:59:48</td><td class="n">34,141.988</td><td class="n">34,142.988</td><td>5GnZ9…, which then sent 24,142 to 0x593b… and 10,000 toward the wTAO bridge</td><td class="n">0</td></tr>
+<tr><td><code>5FS3tiGfwi2g8YhCHC2cpvJ4YyBWgXX2sjvFRk9e53PYpvaU</code><br><span class="sub">nonce 40</span></td><td class="t">9833544<br>05:03:00</td><td class="t">9833545<br>05:03:12</td><td class="t">same block</td><td class="n">30,252.176</td><td class="n">30,267.280</td><td>0x593b…</td><td class="n">0</td></tr>
+<tr><td><code>5GYrTnhReLXCyhj7YZAWFFaDa1tZDUdnX6ZTqghNm4SSVP7K</code><br><span class="sub">nonce 1478</span></td><td class="t">9833678<br>05:29:48</td><td class="t">9833695<br>05:33:12</td><td class="t">same block</td><td class="n">25,252.827</td><td class="n">25,253.027</td><td>0x593b…</td><td class="n">0</td></tr>
+<tr><td><code>5H7Tdwq3yVtv9NqdMuBmw8wQeoHVSP3VGXHKV3xwULqDt73C</code><br><span class="sub">nonce 20</span></td><td class="t">9833777<br>05:49:36</td><td class="t">9833779<br>05:50:00</td><td class="t">same block</td><td class="n">31,428.526</td><td class="n">31,429.519</td><td>0x593b…</td><td class="n">0</td></tr>
+<tr><td><code>5GUkyA37dHnc1rEijDtvBe5yYNCpaNjaHGqB7DY9Kb2KgSj3</code><br><span class="sub">nonce 1</span></td><td class="t">9833874<br>06:09:00</td><td class="t">9833875<br>06:09:12</td><td class="t">same block</td><td class="n">none<br><span class="sub">it was free balance</span></td><td class="n">108,063.767</td><td>0x593b…. The largest.</td><td class="n">0.0009</td></tr>
+<tr><td><code>5GYLM5xLj3rDmMLCYeagfbZG8Pa7V3jaxFGcPyzYc6YR7iYC</code><br><span class="sub">nonce 1</span> <span class="tag run">still at risk</span></td><td class="t">9833666<br>05:27:24</td><td class="t"><b>not revealed</b></td><td class="t"><b>not drained</b></td><td class="n">none</td><td class="n">none</td><td></td><td class="n"><b>20,371.59</b><br><span class="sub">20,370.587 staked<br>1.000001 free</span></td></tr>
+<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td class="n"><b>229,156.58</b><br><span class="sub">taken, 5 accounts</span></td><td></td><td class="n"><b>20,371.59</b><br><span class="sub">at risk, 1 account</span></td></tr>
+</table></div>
+<p class="sub">Not verified: any stake these accounts hold under other keys. The long inactivity shown above was checked for the first and fourth accounts only. One other key reveal in this window (block 9833352) used a different key and moved nothing; it is not linked to this.</p>
+
+<h3>What the code says about step 1</h3>
+<p class="sub">From reading the public source of the chain at the release commit. Read, not run.</p>
+<ul>
+<li>A key reveal is accepted only if the account already has a commitment on chain and the revealed key hashes to it. So step 2 cannot happen without step 1.</li>
+<li>A commitment can be written in three ways: by a call the account signs itself, by root, or by the unsigned migration calls. The chain shows the third way was used every time.</li>
+<li>The unsigned migration call is guarded by a zero-knowledge proof, a RISC Zero receipt. It is meant to show that whoever made it knows the account's original secret, without revealing it.</li>
+<li>The chain's own checks around that receipt read as correct. The receipt verifier it relies on is version 3.1.0, which the advisory above says can be made to accept forged receipts.</li>
+<li>This post-quantum key code and its proof checker are not among the files changed by runtime 604. The timing of that upgrade looks like a coincidence.</li>
+</ul>
+
+<h3>What the evidence says about each theory</h3>
+<div class="scroll"><table>
+<tr><th>Theory</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>Forged migration proofs, through the known flaw in RISC Zero zkVM 3.1.0</td><td><span class="tag run">leading (inferred)</span></td><td>The chain verifies receipts with a version the Critical advisory GHSA-2hwm-f3w3-mqh4 says accepts forged receipts for any image ID, journal and exit code. The on-chain receipts end in the "identity" program with a claim that looks hand-built, unlike what the project's own prover makes. The chain's <code>PqKeys.EcFrozen</code> flag is not set, which as we read the code means ordinary signatures were still accepted, so a holder of the real secret had no need for a 223 KB proof. Not yet reproduced.</td></tr>
+<tr><td>The suspect knew the accounts' original secrets (a leak)</td><td><span class="tag open">unlikely, not excluded</span></td><td>A genuine proof made with a leaked secret would be accepted too. But a holder of the secret could simply have signed with it, and these receipts do not have the shape the project's own prover produces. The victims have not confirmed that their secrets were safe.</td></tr>
+<tr><td>A mistake in Bittensor's own proof-checking logic</td><td><span class="tag no">not indicated</span></td><td>Image ID, journal digest, exit code and empty assumptions are all bound, and fake or dev-mode receipts cannot pass. The weakness is in the proof system version it depends on.</td></tr>
+<tr><td>Leaked sudo key</td><td><span class="tag no">contradicted by the chain</span></td><td>The sudo key is a 2-of-3 multisig, <code>5FrEFgmKrkJeLqpnDyhPHcMH7SiTbt1yJyyfKu1VNY59EGYy</code>, and it is unchanged. The runtime went from 603 to 604 at block 9830527 (about 18:59 on 29 Dec). The last sudo call was at block 9830799 (about 19:54 on 29 Dec) and changed lending parameters. From then to block 9833943 there is no sudo, scheduler or safe-mode event.</td></tr>
+<tr><td>EVM or Frontier bug, for example <code>EVM.call</code></td><td><span class="tag no">no support</span></td><td>The funds leave the source accounts through plain Substrate calls, not EVM transactions. The EVM is used afterwards, in the normal way, to reach the bridges. A review of the EVM changes in runtime 604 found nothing that lets one account spend another's funds.</td></tr>
+<tr><td>ML-DSA itself is weak</td><td><span class="tag no">not needed, not indicated</span></td><td>The suspect signs with a key they generated themselves, and those signatures are valid. Nobody's ML-DSA key was broken. The open step is how that key came to be accepted for someone else's account.</td></tr>
+</table></div>
+
+<h3>Threads for the cause, and what depends on what</h3>
+<p class="sub legend"><span><span class="tag ok">confirmed</span></span><span><span class="tag run">inferred</span></span><span><span class="tag open">still open</span></span><span><span class="tag no">contradicted or no support</span></span> Arrows point from a finding to what depends on it.</p>
+<div class="card scroll">
+<svg viewBox="0 0 1000 490" role="img" aria-label="Dependency graph of the threads on the cause">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--mute)"/></marker></defs>
+  <g>
+    <rect class="n-ok" x="10" y="20" width="235" height="74" rx="8"/><text x="20" y="42">1. Key commitment bound</text><text class="s" x="20" y="60">unsigned migration call with a</text><text class="s" x="20" y="76">zero-knowledge proof, 03:07:00</text>
+    <rect class="n-ok" x="265" y="20" width="215" height="74" rx="8"/><text x="275" y="42">2. Key revealed</text><text class="s" x="275" y="60">next block, 03:07:12</text><text class="s" x="275" y="76">PqMlDsa65Reveal</text>
+    <rect class="n-ok" x="500" y="20" width="225" height="74" rx="8"/><text x="510" y="42">3. Key signs the drain</text><text class="s" x="510" y="60">unstake all + transfer all</text><text class="s" x="510" y="76">03:59:48, 34,142 TAO</text>
+    <rect class="n-ok" x="745" y="20" width="245" height="74" rx="8"/><text x="755" y="42">4. Repeated</text><text class="s" x="755" y="60">5 accounts drained with the one key,</text><text class="s" x="755" y="76">1 more is bound and waiting</text>
+    <path class="e" marker-end="url(#a2)" d="M245,57 H263"/><path class="e" marker-end="url(#a2)" d="M480,57 H498"/><path class="e" marker-end="url(#a2)" d="M725,57 H743"/>
+  </g>
+  <g>
+    <rect class="n-ok" x="10" y="170" width="235" height="90" rx="8"/><text x="20" y="192">A. What bound the key</text><text class="s" x="20" y="210">Unsigned migrate call with a RISC</text><text class="s" x="20" y="226">Zero receipt. The verifier is zkVM</text><text class="s" x="20" y="242">3.1.0, inside the affected range.</text>
+    <rect class="n-no" x="265" y="170" width="215" height="90" rx="8"/><text x="275" y="192">B. Sudo key?</text><text class="s" x="275" y="210">Contradicted. No sudo call from</text><text class="s" x="275" y="226">19:54 on 29 Dec to the last</text><text class="s" x="275" y="242">block.</text>
+    <rect class="n-no" x="500" y="170" width="225" height="90" rx="8"/><text x="510" y="192">C. EVM or EVM.call flaw?</text><text class="s" x="510" y="210">No support. The drain is plain</text><text class="s" x="510" y="226">Substrate calls. Code review</text><text class="s" x="510" y="242">found nothing.</text>
+    <rect class="n-no" x="745" y="170" width="245" height="90" rx="8"/><text x="755" y="192">D. ML-DSA itself weak?</text><text class="s" x="755" y="210">Not needed. The suspect signs with</text><text class="s" x="755" y="226">their own valid key.</text>
+    <path class="e" marker-end="url(#a2)" d="M127,94 V168"/>
+    <path class="e" marker-end="url(#a2)" d="M372,94 V168"/>
+    <path class="e" marker-end="url(#a2)" d="M580,94 V168"/>
+    <path class="e" marker-end="url(#a2)" d="M680,94 V132 H867 V168"/>
+  </g>
+  <g>
+    <rect class="n-run" x="10" y="340" width="235" height="110" rx="8"/><text x="20" y="362">E. Forged receipts (inferred)</text><text class="s" x="20" y="380">A Critical flaw published on</text><text class="s" x="20" y="396">15 Dec lets forged receipts</text><text class="s" x="20" y="412">verify in zkVM 3.1.0 and earlier.</text><text class="s" x="20" y="428">The on-chain receipts fit it.</text>
+    <rect class="n-open" x="265" y="340" width="215" height="110" rx="8"/><text x="275" y="362">Still to prove</text><text class="s" x="275" y="380">Nobody has reproduced the</text><text class="s" x="275" y="396">forgery here. The victims have</text><text class="s" x="275" y="412">not confirmed their secrets</text><text class="s" x="275" y="428">were safe.</text>
+    <rect class="n-run" x="500" y="340" width="225" height="110" rx="8"/><text x="510" y="362">F. Who else is at risk?</text><text class="s" x="510" y="380">Any account the migrate call</text><text class="s" x="510" y="396">accepts, until the verifier is</text><text class="s" x="510" y="412">upgraded or the call is disabled.</text><text class="s" x="510" y="428">The sixth account first of all.</text>
+    <rect class="n-run" x="745" y="340" width="245" height="110" rx="8"/><text x="755" y="362">G. Other chains exposed?</text><text class="s" x="755" y="380">Any chain or contract that still</text><text class="s" x="755" y="396">verifies RISC Zero receipts with</text><text class="s" x="755" y="412">zkVM below 3.2.0.</text>
+    <path class="e" marker-end="url(#a2)" d="M127,260 V338"/>
+    <path class="e" marker-end="url(#a2)" d="M245,395 H263"/>
+    <path class="e" marker-end="url(#a2)" d="M100,450 V470 H612 V452"/>
+    <path class="e" marker-end="url(#a2)" d="M612,470 H867 V452"/>
+  </g>
+</svg>
+</div>
+</section>
+
+<h2>Reported by others, not checked here</h2>
+<ul>
+<li>Lookonchain, about 05:30: a "suspected hacker" wallet (the same 0xBace… address) sold 55,734 TAO for 5,067 ETH in one hour.</li>
+<li>Upbit suspended TAO deposits and withdrawals citing a suspected security incident; Bithumb is reported to have done the same from 06:05.</li>
+<li>No statement from the Bittensor teams or the bridge operators was found as of 06:15. No source for the "leaked sudo key" claim was found.</li>
+</ul>
+
+<p class="sub" style="margin-top:36px">Method: Bittensor state and events read from public RPC nodes; Ethereum, Base and other chain data from a public block explorer; code read from the chain's public repository; contacts from each operator's own pages. Bind, reveal, unstake and transfer rows are parsed from the raw event bytes of every block from 9832800 to 9833943 (three false matches were checked by hand and dropped). Balances are storage reads at the last block, and remaining stake comes from the chain's stake API. Block times are the chain's own timestamps unless marked "about". Not verified: who owns 5HiveMEoW… and 5FVpPyWT…, and any stake the source accounts hold under other keys. Words such as "suspect" describe on-chain behaviour only.</p>
+</main>
+<script>
+(function(){
+  var ids=['tracking','bridges','why'];
+  document.documentElement.classList.add('js');
+  function show(scroll){
+    var h=decodeURIComponent(location.hash.replace('#','')),el=h?document.getElementById(h):null,p=el?el.closest('.panel'):null,id=p?p.id:'tracking';
+    ids.forEach(function(i){
+      document.getElementById(i).classList.toggle('on',i===id);
+      var b=document.querySelector('a.tabbtn[href="#'+i+'"]');
+      if(b){b.classList.toggle('on',i===id);b.setAttribute('aria-selected',i===id?'true':'false');}
+    });
+    if(scroll&&el&&el!==p){el.scrollIntoView();}
+  }
+  window.addEventListener('hashchange',function(){show(true);});
+  show(true);
+  setTimeout(function(){location.reload();},120000);
+})();
+</script>
+</body>
+</html>
