@@ -29,6 +29,10 @@ button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #wires{z-index:0}#hov{z-index:3}
 .col{display:flex;flex-direction:column;gap:46px;position:relative;z-index:1}
 .chain{border:1px solid;border-radius:14px;padding:14px 16px 16px}
+.atkbox{border:2px dashed var(--atk);border-radius:16px;padding:14px 18px 18px;background:#1a1012cc}
+.atkbox>h2{font-family:Georgia,serif;font-size:22px;color:var(--atk);font-weight:600;margin:0}
+.atkbox>h2 small{display:block;font-family:"Avenir Next","Segoe UI",sans-serif;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:4px;max-width:720px;line-height:1.4}
+.atkbox h5{margin:14px 0 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
 .chain h2{font-family:Georgia,serif;font-size:21px;font-weight:600;margin:0}
 .chain h2 small{font-family:"Avenir Next","Segoe UI",sans-serif;font-size:12px;color:var(--muted);font-weight:400;margin-left:10px}
 .chain h5{margin:14px 0 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -46,6 +50,8 @@ button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.07em;padding:0 5px;border-radius:4px;margin-bottom:3px;background:var(--cex);color:#101010}
 .star{float:right;color:var(--svc);font-size:15px;line-height:1;margin-left:4px}
 #stage.dim .nd:not(.hl){opacity:.16}#stage.dim #wires{opacity:.08}
+#stage.spot .nd:not(.r-attacker){opacity:.1}#stage.spot #wires{opacity:.12}
+#stage.spot .nd.r-attacker{box-shadow:0 0 0 2px var(--atk)}
 .nd.hl{box-shadow:0 0 0 1px var(--ink)}.nd.me{box-shadow:0 0 0 2px var(--ink)}
 #bar{display:flex;gap:12px;align-items:center;padding:8px 24px;background:var(--panel);border-top:1px solid var(--line)}
 #tip{flex:1;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -72,6 +78,7 @@ h4{margin:14px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.05e
   <p class="sub">Each box is an address, placed on the chain where it acted. Hover a box to see every address it exchanged funds or calls with. Click it for the transactions. Pick one or several attacks to show only their part. <a href="./">Back to the report</a></p>
   <p class="sub" id="check"></p>
   <div class="row" id="hacks"><b>Attacks</b></div>
+  <div class="row" id="roles"><b>Attackers</b><button id="cen" class="on">◻ Gather in the middle</button><button id="spot">★ Fade everything else</button><span class="wv" style="margin-left:2px">attacker wallets from every chain, pulled into the dotted square</span></div>
   <div class="legend">
     <span><i class="sw" style="border-color:var(--atk)"></i>Attacker wallet or contract</span>
     <span><i class="sw" style="border-color:var(--vic)"></i>Victim</span>
@@ -127,22 +134,30 @@ const SECT=[['attacker','Attacker wallets and contracts'],['victim','Victims'],[
 const short=a=>a.length>22?a.slice(0,10)+'…'+a.slice(-8):a;
 function card(n){return '<div class="nd r-'+n.role+'" data-id="'+esc(n.id)+'">'+(n.role==='service'?'<span class="star">☆</span>':'')+(n.role==='exchange'?'<span class="tag">CEX</span>':'')+'<b>'+esc(n.label)+'</b>'+(n.addr?'<div class="ad">'+esc(short(n.addr))+'</div>':'')+(n.note?'<div class="mt">'+esc(n.note)+'</div>':'')+
   '<div class="hk">'+D.hacks.filter(h=>n.hacks.has(h.id)).map(h=>'<span style="color:'+h.color+'">'+esc(h.short)+'</span>').join('')+'</div></div>';}
-let ON={},AE=[],els={},Z=1,wires=true;
+let ON={},AE=[],els={},Z=1,wires=true,centered=true;
 function build(){document.querySelectorAll('#hacks .chip').forEach(b=>b.classList.toggle('on',sel.has(b.dataset.h)));$('hall').classList.toggle('on',!sel.size);
   AE=E.filter(x=>act(x.e));ON={};Object.values(N).forEach(n=>{if(n.ev.some(act))ON[n.id]=n;});
   const per={};Object.values(ON).forEach(n=>(per[n.chain]=per[n.chain]||[]).push(n));
+  const atk=Object.values(ON).filter(n=>n.role==='attacker').sort((a,b)=>a.ev[0].s<b.ev[0].s?-1:1);
+  const vis=n=>!centered||n.role!=='attacker';
+  const roleSect=centered?SECT.filter(x=>x[0]!=='attacker'):SECT;
+  const vc=k=>per[k].filter(vis).length;
   const first=k=>per[k].reduce((m,n)=>n.ev.reduce((q,e)=>e.s<q?e.s:q,m),'9');
-  const rest=Object.keys(per).filter(k=>k!=='eth').sort((a,b)=>first(a)<first(b)?-1:1),C=[[],[],[],[]],hh=[0,0,0,0];
-  const rows=k=>SECT.reduce((t,s)=>{const m=per[k].filter(n=>n.role===s[0]).length;return t+(m?Math.ceil(m/2)+.5:0);},1.2);
+  const rest=Object.keys(per).filter(k=>(centered||k!=='eth')&&vc(k)).sort((a,b)=>first(a)<first(b)?-1:1),C=[[],[],[],[]],hh=[0,0,0,0];
+  const rows=k=>roleSect.reduce((t,x)=>{const m=per[k].filter(n=>n.role===x[0]).length;return t+(m?Math.ceil(m/2)+.5:0);},1.2);
   rest.forEach(k=>{const i=hh.indexOf(Math.min.apply(null,hh));C[i].push(k);hh[i]+=rows(k);});
-  const box=(k,cols)=>{if(!per[k])return '';const ch=CH[k]||{name:k,bg:['#242424','#bdb7ac']};
-    return '<div class="chain" data-chain="'+k+'" style="background:'+ch.bg[0]+'55;border-color:'+ch.bg[1]+'88"><h2 style="color:'+ch.bg[1]+'">'+esc(ch.name)+'<small>'+per[k].length+' address'+(per[k].length===1?'':'es')+'</small></h2>'+
-      SECT.map(s=>{const m=per[k].filter(n=>n.role===s[0]).sort((a,b)=>a.ev[0].s<b.ev[0].s?-1:1);return m.length?'<h5>'+s[1]+'</h5><div class="grid" style="grid-template-columns:repeat('+Math.min(cols,m.length)+',216px)">'+m.map(card).join('')+'</div>':'';}).join('')+'</div>';};
+  const box=(k,cols)=>{if(!vc(k))return '';const ch=CH[k]||{name:k,bg:['#242424','#bdb7ac']};
+    return '<div class="chain" data-chain="'+k+'" style="background:'+ch.bg[0]+'55;border-color:'+ch.bg[1]+'88"><h2 style="color:'+ch.bg[1]+'">'+esc(ch.name)+'<small>'+vc(k)+' address'+(vc(k)===1?'':'es')+'</small></h2>'+
+      roleSect.map(x=>{const m=per[k].filter(n=>n.role===x[0]).sort((a,b)=>a.ev[0].s<b.ev[0].s?-1:1);return m.length?'<h5>'+x[1]+'</h5><div class="grid" style="grid-template-columns:repeat('+Math.min(cols,m.length)+',216px)">'+m.map(card).join('')+'</div>':'';}).join('')+'</div>';};
+  const byc={};atk.forEach(n=>(byc[n.chain]=byc[n.chain]||[]).push(n));const nc=Object.keys(byc).length;
+  const atkBox='<div class="atkbox"><h2>\u2605 Attacker wallets &amp; contracts<small>'+atk.length+' address'+(atk.length===1?'':'es')+' across '+nc+' chain'+(nc===1?'':'s')+', gathered here from every chain. They are tied to one another by on-chain fund flow \u2014 proven movements between these wallets. That a single operator controls them all is our inference, not proof.</small></h2>'+
+    Object.keys(byc).sort((a,b)=>CH[a].name<CH[b].name?-1:1).map(c=>'<h5 style="color:'+CH[c].bg[1]+'">'+esc(CH[c].name)+'</h5><div class="grid" style="grid-template-columns:repeat('+Math.min(4,byc[c].length)+',216px)">'+byc[c].map(card).join('')+'</div>').join('')+'</div>';
   stage.style.zoom=1;
   const col=i=>C[i].length?'<div class="col">'+C[i].map(k=>box(k,2)).join('')+'</div>':'';
-  stage.innerHTML=col(0)+col(2)+'<div class="col">'+box('eth',6)+'</div>'+col(3)+col(1);
+  stage.innerHTML=col(0)+col(2)+'<div class="col">'+(centered?atkBox:box('eth',6))+'</div>'+col(3)+col(1);
   els={};stage.querySelectorAll('.nd').forEach(el=>els[el.dataset.id]=el);
   stage.insertAdjacentHTML('afterbegin','<svg id="wires"></svg>');stage.insertAdjacentHTML('beforeend','<svg id="hov"></svg>');
+  $('spot').textContent='\u2605 Fade everything else ('+atk.length+')';
   draw();tip();if(side.dataset.id&&ON[side.dataset.id])open(side.dataset.id);else close();}
 function pos(el){const s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();return {x:(r.left-s.left)/Z,y:(r.top-s.top)/Z,w:r.width/Z,h:r.height/Z};}
 function curve(A,B){const ax=A.x+A.w/2,bx=B.x+B.w/2,y1=A.y+A.h/2,y2=B.y+B.h/2;
@@ -197,6 +212,8 @@ function zoom(z){Z=Math.max(.08,Math.min(1.6,z));stage.style.zoom=Z;}
 function fit(){zoom(1);zoom(Math.min(1,view.clientWidth/stage.offsetWidth,view.clientHeight/stage.offsetHeight));view.scrollTo(0,0);}
 $('zin').onclick=()=>zoom(Z*1.25);$('zout').onclick=()=>zoom(Z/1.25);$('zfit').onclick=fit;$('zone').onclick=()=>zoom(1);
 $('wtog').onclick=()=>{wires=!wires;$('wtog').classList.toggle('on',wires);draw();};
+$('spot').onclick=()=>{const on=stage.classList.toggle('spot');$('spot').classList.toggle('on',on);};
+$('cen').onclick=()=>{centered=!centered;$('cen').classList.toggle('on',centered);build();fit();};
 view.addEventListener('wheel',ev=>{if(!(ev.ctrlKey||ev.metaKey))return;ev.preventDefault();zoom(Z*(ev.deltaY<0?1.1:1/1.1));},{passive:false});
 window.MAPDBG={N:N,E:E,open:open,hover:hover,sel:sel,build:build,fit:fit,zoom:zoom};
 build();fit();
