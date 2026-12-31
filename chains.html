@@ -51,7 +51,7 @@ button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .obox h4{margin:0 0 2px;font-size:13.5px}
 .obox .otype{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#101010;background:#bdb7ac;border-radius:4px;padding:1px 5px;margin-left:5px;vertical-align:1px}
 .obox.o-bridge .otype{background:var(--bridge);color:#06121f}.obox.o-exchange .otype{background:var(--cex);color:#120a24}.obox.o-service .otype{background:var(--svc);color:#1c1405}
-.obox .omv{font-size:11.5px;color:#cfc9bf;margin-bottom:7px}.obox .grid{gap:7px}
+.obox .omv{font-size:11.5px;color:#cfc9bf;margin-bottom:7px}.obox .grid{gap:7px}.obox .onote{font-size:10.5px;color:var(--muted);font-style:italic}
 .chain h2{font-family:Georgia,serif;font-size:21px;font-weight:600;margin:0}
 .chain h2 small{font-family:"Avenir Next","Segoe UI",sans-serif;font-size:12px;color:var(--muted);font-weight:400;margin-left:10px}
 .chain h5{margin:14px 0 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -190,7 +190,7 @@ const OFF=new Set(['bridge','exchange','service']);
 const OTYPE={bridge:'bridge',exchange:'CEX',service:'swap / service'};
 const BKEY=l=>{l=(l||'').toLowerCase();if(l.includes('wrapped tao'))return 'wtao';for(const k of ['wtao','forevermoney','across','relay','mayan','snowbridge','circle','cctp','stargate','thorchain','onyx','fuel','layerzero','wormhole','injective','gas.zip','li.fi','layerswap','hifi','near intents','cow','changenow','fixedfloat'])if(l.includes(k))return k;return l;};
 const BNAME={wtao:'wTAO',forevermoney:'ForeverMoney',across:'Across',relay:'Relay',mayan:'Mayan',snowbridge:'Snowbridge',circle:'Circle CCTP',cctp:'Circle CCTP',stargate:'Stargate',thorchain:'THORChain',onyx:'Onyx',fuel:'Fuel Fast',layerzero:'LayerZero',wormhole:'Wormhole',injective:'Injective','gas.zip':'Gas.zip','li.fi':'LI.FI',layerswap:'LayerSwap',hifi:'HiFiSwap','near intents':'NEAR Intents',cow:'CoW Swap',changenow:'ChangeNOW',fixedfloat:'FixedFloat'};
-let ON={},AE=[],els={},Z=1,wires=true,centered=false,TOP={};
+let ON={},AE=[],els={},Z=1,wires=true,centered=false,TOP={},LANE={},LANEKEYS=[];
 function build(){hacksUI();
   AE=E.filter(x=>act(x.e));ON={};Object.values(N).forEach(n=>{if(n.ev.some(act))ON[n.id]=n;});
   const per={};Object.values(ON).forEach(n=>(per[n.chain]=per[n.chain]||[]).push(n));
@@ -211,10 +211,15 @@ function build(){hacksUI();
   const atkBox='<div class="atkbox"><h2>\u2605 Attacker wallets &amp; contracts<small>'+atk.length+' address'+(atk.length===1?'':'es')+' across '+nc+' chain'+(nc===1?'':'s')+', gathered here from every chain. They are tied to one another by on-chain fund flow \u2014 proven movements between these wallets. That a single operator controls them all is our inference, not proof.</small></h2>'+
     Object.keys(byc).sort((a,b)=>CH[a].name<CH[b].name?-1:1).map(c=>'<h5 style="color:'+CH[c].bg[1]+'">'+esc(CH[c].name)+'</h5><div class="grid" style="grid-template-columns:repeat('+Math.min(4,byc[c].length)+',216px)">'+byc[c].map(card).join('')+'</div>').join('')+'</div>';
   const lane={};
-  Object.values(ON).filter(isOff).forEach(n=>{const k=n.role==='bridge'?BKEY(n.label):n.label,g=lane[k]||(lane[k]={role:n.role,name:n.role==='bridge'?(BNAME[k]||n.label):n.label,eps:[],chains:new Set()});g.eps.push(n);g.chains.add(n.chain);n.ev.filter(act).forEach(e=>(e.txs||[]).forEach(t=>t.chain&&g.chains.add(t.chain)));});
+  Object.values(ON).filter(isOff).forEach(n=>{const k=n.role==='bridge'?BKEY(n.label):n.label,g=lane[k]||(lane[k]={key:k,role:n.role,name:n.role==='bridge'?(BNAME[k]||n.label):n.label,eps:[],chains:new Set()});g.eps.push(n);g.chains.add(n.chain);n.ev.filter(act).forEach(e=>(e.txs||[]).forEach(t=>t.chain&&g.chains.add(t.chain)));});
+    const HOPB=[['circle','Circle CCTP'],['cctp','Circle CCTP'],['mayan','Mayan'],['snowbridge','Snowbridge'],['layerzero','LayerZero'],['wormhole','Wormhole'],['gas.zip','Gas.zip'],['li.fi','LI.FI'],['layerswap','LayerSwap'],['hifi','HiFiSwap'],['orbiter','Orbiter'],['synapse','Synapse'],['celer','Celer'],['allbridge','Allbridge']];
+  const HOPK={circle:'cctp',cctp:'cctp'};
+  const chainsOf=e=>{const cs=new Set();inst(e.from,e).concat(inst(e.to,e)).forEach(n=>cs.add(n.chain));(e.txs||[]).forEach(t=>t.chain&&cs.add(t.chain));return cs;};
+  D.events.filter(act).forEach(e=>{const cs=chainsOf(e);if([...cs].filter(c=>CH[c]).length<2)return;const txt=(e.title+' '+(e.detail||'')).toLowerCase();for(const h of HOPB){if(txt.includes(h[0])){const k=HOPK[h[0]]||h[0],g=lane[k]||(lane[k]={key:k,role:'bridge',name:h[1],eps:[],chains:new Set(),synthetic:true});cs.forEach(c=>CH[c]&&g.chains.add(c));break;}}});
   const ord={bridge:0,exchange:1,service:2},laneArr=Object.values(lane).sort((a,b)=>ord[a.role]-ord[b.role]||(a.name<b.name?-1:1));
+  LANE={};LANEKEYS=[];laneArr.forEach(g=>{const al=new Set([g.key,g.name.toLowerCase().replace(/ bridge$/,'')]);if(g.key==='wtao'){al.add('wtao');al.add('wrapped tao');}if(g.key==='circle'||g.key==='cctp'){al.add('circle');al.add('cctp');}LANE[g.key]={al:[...al].filter(a=>a&&a.length>=3)};LANEKEYS.push(g.key);});
   const laneBox=g=>{const chs=[...g.chains].filter(c=>CH[c]).sort((a,b)=>CH[a].name<CH[b].name?-1:1),mv=chs.length>1?chs.map(c=>esc(CH[c].name)).join(' ⇄ '):(chs.length?esc(CH[chs[0]].name)+' ↔ off-chain':'off-chain');
-    return '<div class="obox o-'+g.role+'"><h4>'+esc(g.name)+' <span class="otype">'+OTYPE[g.role]+'</span></h4><div class="omv">'+mv+'</div><div class="grid" style="grid-template-columns:repeat('+Math.min(2,g.eps.length)+',200px)">'+g.eps.sort((a,b)=>a.ev[0].s<b.ev[0].s?-1:1).map(card).join('')+'</div></div>';};
+    return '<div class="obox o-'+g.role+'" data-b="'+esc(g.key)+'"><h4>'+esc(g.name)+' <span class="otype">'+OTYPE[g.role]+'</span></h4><div class="omv">'+mv+'</div>'+(g.eps.length?'<div class="grid" style="grid-template-columns:repeat('+Math.min(2,g.eps.length)+',200px)">'+g.eps.sort((a,b)=>a.ev[0].s<b.ev[0].s?-1:1).map(card).join('')+'</div>':'<div class="onote">named in cross-chain transfers; no on-chain contract recorded</div>')+'</div>';};
   const offLane=laneArr.length?'<div class="col"><div class="olane"><h3 class="olh">Off-chain hops</h3><p class="olsub">bridges, exchanges and swap services — used to move value between chains. Each shows its name, type and the chains it links.</p>'+laneArr.map(laneBox).join('')+'</div></div>':'';
   stage.style.zoom=1;
   const col=i=>C[i].length?'<div class="col">'+C[i].map(k=>box(k,2)).join('')+'</div>':'';
@@ -242,8 +247,11 @@ function pairs(list){const m={};list.forEach(x=>{const k=[x.a,x.b].sort().join('
 function draw(){const sv=stage.querySelector('#wires');sv.setAttribute('width',stage.scrollWidth);sv.setAttribute('height',stage.scrollHeight);stage.querySelector('#hov').setAttribute('width',stage.scrollWidth);stage.querySelector('#hov').setAttribute('height',stage.scrollHeight);
   if(!wires){sv.innerHTML='';return;}let s='';
   const intra=sel.size>0&&AE.length<160;
+  const bl={};stage.querySelectorAll('.obox[data-b]').forEach(el=>bl[el.dataset.b]=el);
   pairs(AE.filter(x=>intra||N[x.a].chain!==N[x.b].chain)).forEach(p=>{if(!els[p.a]||!els[p.b]||p.a===p.b)return;const col=HK[p.es[0].e.hacks[0]].color,soft=p.es.every(x=>x.soft);
-    s+='<path d="'+curve(pos(els[p.a]),pos(els[p.b]))+'" fill="none" stroke="'+col+'" stroke-width="1.6" opacity=".75"'+(soft?' stroke-dasharray="5 4"':'')+'/>';});
+    let bk=null;if(N[p.a].chain!==N[p.b].chain){const txt=p.es.map(x=>x.e.title+' '+(x.e.detail||'')).join(' ').toLowerCase();for(const k of LANEKEYS){if(bl[k]&&LANE[k].al.some(a=>txt.includes(a))){if(!bl[k].contains(els[p.a])&&!bl[k].contains(els[p.b]))bk=k;break;}}}
+    if(bk){const B=pos(bl[bk]);s+='<path d="'+curve(pos(els[p.a]),B)+'" fill="none" stroke="'+col+'" stroke-width="1.5" opacity=".7"'+(soft?' stroke-dasharray="5 4"':'')+'/><path d="'+curve(B,pos(els[p.b]))+'" fill="none" stroke="'+col+'" stroke-width="1.5" opacity=".7"'+(soft?' stroke-dasharray="5 4"':'')+'/>';}
+    else s+='<path d="'+curve(pos(els[p.a]),pos(els[p.b]))+'" fill="none" stroke="'+col+'" stroke-width="1.6" opacity=".75"'+(soft?' stroke-dasharray="5 4"':'')+'/>';});
   Object.values(twins).forEach(t=>{const v=t.filter(n=>els[n.id]);for(let i=1;i<v.length;i++)s+='<path d="'+curve(pos(els[v[0].id]),pos(els[v[i].id]))+'" fill="none" stroke="#f3f0ea" stroke-width="1" opacity=".35" stroke-dasharray="1 5"/>';});
   sv.innerHTML=s;}
 // ---------- hover: everything this address touched
