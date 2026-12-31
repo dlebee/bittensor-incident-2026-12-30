@@ -22,6 +22,17 @@ button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.on i{outline:1px solid var(--bg)}
 .wv{color:var(--muted);font-size:11.5px;margin:0 2px 0 8px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;color:#b7b1a7;font-size:12px;margin-top:8px}
+#top{flex:none;border-bottom:1px solid var(--line);background:#141414;padding:8px 24px 10px;max-height:32vh;overflow:auto}
+#top .th{font-size:12px;color:var(--muted);margin:0 0 6px}
+#top .tgroup{margin-bottom:7px}
+#top h6{margin:5px 0 5px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.acr{display:flex;flex-wrap:wrap;gap:5px}
+.ac{display:inline-flex;align-items:center;gap:5px;background:var(--panel);border:1px solid var(--atk);border-radius:7px;padding:2px 7px;cursor:pointer;font:inherit;color:var(--ink)}
+.ac:hover{background:#2a1a1c}
+.ac .cd{width:8px;height:8px;border-radius:50%;flex:none;border:1px solid #0006}
+.ac .acl{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:135px}
+.ac .aca{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#cfc9bf}
+.ac .lt{float:none;margin-left:0}
 .sw{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px;border:2px solid}
 #view{flex:1;min-height:0;overflow:auto;position:relative}
 #stage{position:relative;display:flex;align-items:flex-start;gap:120px;padding:30px 40px 80px;width:max-content}
@@ -80,7 +91,7 @@ h4{margin:14px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.05e
   <p class="sub">Each box is an address, placed on the chain where it acted. Hover a box to see every address it exchanged funds or calls with. Click it for the transactions. Pick one or several attacks to show only their part. <a href="./">Back to the report</a></p>
   <p class="sub" id="check"></p>
   <div class="row" id="hacks"><b>Attacks</b></div>
-  <div class="row" id="roles"><b>Attackers</b><button id="cen" class="on">◻ Gather in the middle</button><button id="spot">★ Fade everything else</button><span class="wv" style="margin-left:2px">attacker wallets from every chain, pulled into the dotted square</span></div>
+  <div class="row" id="roles"><b>Attackers</b><button id="cen">◻ Gather in the middle</button><button id="spot">★ Fade everything else</button><span class="wv" style="margin-left:2px">attacker wallets from every chain, pulled into the dotted square</span></div>
   <div class="legend">
     <span><i class="sw" style="border-color:var(--atk)"></i>Attacker wallet or contract</span>
     <span><i class="sw" style="border-color:var(--vic)"></i>Victim</span>
@@ -93,6 +104,7 @@ h4{margin:14px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.05e
     <span>Solid line: read on chain. Dashed line: reported by others, inferred, or not confirmed by the check.</span>
   </div>
 </header>
+<div id="top"><p class="th">Attacker addresses — hover a chip to light it up on its chain below, click to open it. Split into wallets and the contracts they deployed.</p></div>
 <div id="view"><div id="stage"></div></div>
 <div id="bar"><span id="tip"></span><button id="wtog" class="on" style="border-radius:6px">Lines between chains</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit</button><button id="zone">100%</button><button id="zin" aria-label="Zoom in">+</button></div>
 <div id="side"></div>
@@ -120,7 +132,7 @@ D.events.forEach((e,i)=>{e.i=i;const a=inst(e.from,e),b=inst(e.to,e);
   const st=ck.includes('miss')?'miss':ck.includes('unread')?'unread':named||!ck.length?'name':'ok';
   a.forEach(x=>b.forEach(y=>{if(x!==y)E.push({a:x.id,b:y.id,e:e,st:st,soft:e.evidence!=='chain'||st==='miss'});}));});
 const twins={};Object.values(N).forEach(n=>{if(n.addr)(twins[n.addr.toLowerCase()]=twins[n.addr.toLowerCase()]||[]).push(n);});
-const stage=$('stage'),view=$('view'),side=$('side');
+const stage=$('stage'),view=$('view'),side=$('side'),top=$('top');
 // ---------- filter: any number of attacks; none picked = all
 const sel=new Set((/h=([\w,]+)/.exec(location.hash)||[,''])[1].split(',').filter(h=>HK[h]));
 const act=e=>!sel.size||e.hacks.some(h=>sel.has(h));
@@ -138,7 +150,7 @@ const short=a=>a.length>22?a.slice(0,10)+'…'+a.slice(-8):a;
 const TL={flow:['\u2713 flow','direct on-chain transfer to/from another wallet in this set, re-read on chain 31 Dec'],flowx:['flow ~','direct on-chain transfer to another wallet in this set, on a chain not re-readable today'],indirect:['indirect','no direct transfer to another wallet here \u2014 tied through the attack, a bridge or a service']};
 function card(n){return '<div class="nd r-'+n.role+'" data-id="'+esc(n.id)+'">'+(n.role==='service'?'<span class="star">☆</span>':'')+(n.role==='exchange'?'<span class="tag">CEX</span>':'')+(n.role==='attacker'&&n.tier&&TL[n.tier]?'<span class="lt lt-'+n.tier+'" title="'+esc(TL[n.tier][1])+'">'+esc(TL[n.tier][0])+'</span>':'')+'<b>'+esc(n.label)+'</b>'+(n.addr?'<div class="ad">'+esc(short(n.addr))+'</div>':'')+(n.note?'<div class="mt">'+esc(n.note)+'</div>':'')+
   '<div class="hk">'+D.hacks.filter(h=>n.hacks.has(h.id)).map(h=>'<span style="color:'+h.color+'">'+esc(h.short)+'</span>').join('')+'</div></div>';}
-let ON={},AE=[],els={},Z=1,wires=true,centered=true;
+let ON={},AE=[],els={},Z=1,wires=true,centered=false,TOP={};
 function build(){document.querySelectorAll('#hacks .chip').forEach(b=>b.classList.toggle('on',sel.has(b.dataset.h)));$('hall').classList.toggle('on',!sel.size);
   AE=E.filter(x=>act(x.e));ON={};Object.values(N).forEach(n=>{if(n.ev.some(act))ON[n.id]=n;});
   const per={};Object.values(ON).forEach(n=>(per[n.chain]=per[n.chain]||[]).push(n));
@@ -162,7 +174,17 @@ function build(){document.querySelectorAll('#hacks .chip').forEach(b=>b.classLis
   els={};stage.querySelectorAll('.nd').forEach(el=>els[el.dataset.id]=el);
   stage.insertAdjacentHTML('afterbegin','<svg id="wires"></svg>');stage.insertAdjacentHTML('beforeend','<svg id="hov"></svg>');
   $('spot').textContent='\u2605 Fade everything else ('+atk.length+')';
-  draw();tip();if(side.dataset.id&&ON[side.dataset.id])open(side.dataset.id);else close();}
+  buildTop();draw();tip();if(side.dataset.id&&ON[side.dataset.id])open(side.dataset.id);else close();}
+function buildTop(){const seen={},order=[];
+  Object.values(ON).filter(n=>n.role==='attacker').forEach(n=>{const a=(n.addr||n.id).toLowerCase();
+    if(!seen[a]){seen[a]={rep:n,addr:n.addr,label:n.label,tier:n.tier,chains:[],contract:/contract|program/i.test(n.label)};order.push(a);}
+    if(!seen[a].chains.includes(n.chain))seen[a].chains.push(n.chain);});
+  TOP={};const chip=o=>{TOP[o.rep.id]=o.chains.map(c=>CH[c]?CH[c].name:c);
+    const dots=o.chains.map(c=>'<i class="cd" style="background:'+(CH[c]?CH[c].bg[1]:'#888')+'" title="'+esc(CH[c]?CH[c].name:c)+'"></i>').join('');
+    return '<button class="ac" data-id="'+esc(o.rep.id)+'">'+dots+'<span class="acl">'+esc(o.label)+'</span>'+(o.addr?'<span class="aca">'+esc(short(o.addr))+'</span>':'')+(o.tier&&TL[o.tier]?'<span class="lt lt-'+o.tier+'">'+esc(TL[o.tier][0])+'</span>':'')+'</button>';};
+  const wal=order.map(a=>seen[a]).filter(o=>!o.contract),con=order.map(a=>seen[a]).filter(o=>o.contract);
+  const th=top.querySelector('.th');top.innerHTML='';top.appendChild(th);
+  top.insertAdjacentHTML('beforeend','<div class="tgroup"><h6>Wallets ('+wal.length+')</h6><div class="acr">'+wal.map(chip).join('')+'</div></div>'+(con.length?'<div class="tgroup"><h6>Contracts they deployed ('+con.length+')</h6><div class="acr">'+con.map(chip).join('')+'</div></div>':''));}
 function pos(el){const s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();return {x:(r.left-s.left)/Z,y:(r.top-s.top)/Z,w:r.width/Z,h:r.height/Z};}
 function curve(A,B){const ax=A.x+A.w/2,bx=B.x+B.w/2,y1=A.y+A.h/2,y2=B.y+B.h/2;
   if(Math.abs(ax-bx)<A.w){return 'M '+ax+' '+y1+' Q '+(ax+(y2-y1)*.18+60)+' '+(y1+y2)/2+', '+bx+' '+y2;}
@@ -208,6 +230,9 @@ function open(id){const n=N[id];pin=id;side.dataset.id=id;const es=n.ev.filter(a
   side.style.display='flex';hover(id);}
 function close(){pin=null;delete side.dataset.id;side.style.display='none';hover(hid);}
 stage.addEventListener('click',ev=>{const c=ev.target.closest('.nd');if(c)open(c.dataset.id);});
+top.addEventListener('mouseover',ev=>{const c=ev.target.closest('.ac'),id=c?c.dataset.id:null;if(id!==hid){hid=id;hover(id||pin);if(id&&els[id]){els[id].scrollIntoView({block:'nearest',inline:'nearest'});if(TOP[id])$('tip').textContent=N[id].label+' \u2014 on '+TOP[id].join(', ')+'. Lit on its chain below; click to open.';}}});
+top.addEventListener('mouseleave',()=>{hid=null;hover(pin);});
+top.addEventListener('click',ev=>{const c=ev.target.closest('.ac');if(c){open(c.dataset.id);if(els[c.dataset.id])els[c.dataset.id].scrollIntoView({block:'center',inline:'center',behavior:'smooth'});}});
 side.addEventListener('click',ev=>{if(ev.target.dataset.x)return close();const g=ev.target.closest('[data-go]');if(g&&els[g.dataset.go]){open(g.dataset.go);els[g.dataset.go].scrollIntoView({block:'center',inline:'center',behavior:'smooth'});return;}
   const b=ev.target.closest('[data-cp]');if(b&&navigator.clipboard)navigator.clipboard.writeText(b.dataset.cp).then(()=>{b.textContent='copied';setTimeout(()=>b.textContent='copy',1200);});});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close();});
