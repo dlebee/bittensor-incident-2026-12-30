@@ -44,6 +44,14 @@ button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .atkbox>h2{font-family:Georgia,serif;font-size:22px;color:var(--atk);font-weight:600;margin:0}
 .atkbox>h2 small{display:block;font-family:"Avenir Next","Segoe UI",sans-serif;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:4px;max-width:720px;line-height:1.4}
 .atkbox h5{margin:14px 0 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.olane{border:1px dashed #6a655d;border-radius:14px;padding:12px 14px;background:#15151a}
+.olh{font-family:Georgia,serif;font-size:18px;margin:0;font-weight:600}
+.olsub{color:var(--muted);font-size:11.5px;margin:2px 0 10px;max-width:440px;line-height:1.4}
+.obox{border:1px solid #6a655d;border-radius:11px;padding:8px 10px;margin-bottom:10px;background:#101014}
+.obox h4{margin:0 0 2px;font-size:13.5px}
+.obox .otype{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#101010;background:#bdb7ac;border-radius:4px;padding:1px 5px;margin-left:5px;vertical-align:1px}
+.obox.o-bridge .otype{background:var(--bridge);color:#06121f}.obox.o-exchange .otype{background:var(--cex);color:#120a24}.obox.o-service .otype{background:var(--svc);color:#1c1405}
+.obox .omv{font-size:11.5px;color:#cfc9bf;margin-bottom:7px}.obox .grid{gap:7px}
 .chain h2{font-family:Georgia,serif;font-size:21px;font-weight:600;margin:0}
 .chain h2 small{font-family:"Avenir Next","Segoe UI",sans-serif;font-size:12px;color:var(--muted);font-weight:400;margin-left:10px}
 .chain h5{margin:14px 0 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -178,27 +186,39 @@ const short=a=>a.length>22?a.slice(0,10)+'…'+a.slice(-8):a;
 const TL={flow:['\u2713 flow','direct on-chain transfer to/from another wallet in this set, re-read on chain 31 Dec'],flowx:['flow ~','direct on-chain transfer to another wallet in this set, on a chain not re-readable today'],indirect:['indirect','no direct transfer to another wallet here \u2014 tied through the attack, a bridge or a service']};
 function card(n){return '<div class="nd r-'+n.role+'" data-id="'+esc(n.id)+'">'+(n.role==='service'?'<span class="star">☆</span>':'')+(n.role==='exchange'?'<span class="tag">CEX</span>':'')+(n.role==='attacker'&&n.tier&&TL[n.tier]?'<span class="lt lt-'+n.tier+'" title="'+esc(TL[n.tier][1])+'">'+esc(TL[n.tier][0])+'</span>':'')+'<b>'+esc(n.label)+'</b>'+(n.addr?'<div class="ad">'+esc(short(n.addr))+'</div>':'')+(n.note?'<div class="mt">'+esc(n.note)+'</div>':'')+
   '<div class="hk">'+D.hacks.filter(h=>n.hacks.has(h.id)).map(h=>'<span style="color:'+h.color+'">'+esc(h.short)+'</span>').join('')+'</div></div>';}
+const OFF=new Set(['bridge','exchange','service']);
+const OTYPE={bridge:'bridge',exchange:'CEX',service:'swap / service'};
+const BKEY=l=>{l=(l||'').toLowerCase();if(l.includes('wrapped tao'))return 'wtao';for(const k of ['wtao','forevermoney','across','relay','mayan','snowbridge','circle','cctp','stargate','thorchain','onyx','fuel','layerzero','wormhole','injective','gas.zip','li.fi','layerswap','hifi','near intents','cow','changenow','fixedfloat'])if(l.includes(k))return k;return l;};
+const BNAME={wtao:'wTAO',forevermoney:'ForeverMoney',across:'Across',relay:'Relay',mayan:'Mayan',snowbridge:'Snowbridge',circle:'Circle CCTP',cctp:'Circle CCTP',stargate:'Stargate',thorchain:'THORChain',onyx:'Onyx',fuel:'Fuel Fast',layerzero:'LayerZero',wormhole:'Wormhole',injective:'Injective','gas.zip':'Gas.zip','li.fi':'LI.FI',layerswap:'LayerSwap',hifi:'HiFiSwap','near intents':'NEAR Intents',cow:'CoW Swap',changenow:'ChangeNOW',fixedfloat:'FixedFloat'};
 let ON={},AE=[],els={},Z=1,wires=true,centered=false,TOP={};
 function build(){hacksUI();
   AE=E.filter(x=>act(x.e));ON={};Object.values(N).forEach(n=>{if(n.ev.some(act))ON[n.id]=n;});
   const per={};Object.values(ON).forEach(n=>(per[n.chain]=per[n.chain]||[]).push(n));
   const atk=Object.values(ON).filter(n=>n.role==='attacker').sort((a,b)=>a.ev[0].s<b.ev[0].s?-1:1);
   const vis=n=>!centered||n.role!=='attacker';
-  const roleSect=centered?SECT.filter(x=>x[0]!=='attacker'):SECT;
-  const vc=k=>per[k].filter(vis).length;
+  const roleSect=centered?SECT.filter(x=>x[0]!=='attacker'):SECT,chainSect=roleSect.filter(x=>!OFF.has(x[0]));
+  const isOff=n=>OFF.has(n.role)&&!/recovery|multisig|exchange package/i.test(n.label);
+  const inchain=n=>vis(n)&&!isOff(n);
+  const vc=k=>per[k].filter(inchain).length;
   const first=k=>per[k].reduce((m,n)=>n.ev.reduce((q,e)=>e.s<q?e.s:q,m),'9');
   const rest=Object.keys(per).filter(k=>(centered||k!=='eth')&&vc(k)).sort((a,b)=>first(a)<first(b)?-1:1),C=[[],[],[],[]],hh=[0,0,0,0];
-  const rows=k=>roleSect.reduce((t,x)=>{const m=per[k].filter(n=>n.role===x[0]).length;return t+(m?Math.ceil(m/2)+.5:0);},1.2);
+  const rows=k=>roleSect.reduce((t,x)=>{const m=per[k].filter(n=>n.role===x[0]&&inchain(n)).length;return t+(m?Math.ceil(m/2)+.5:0);},1.2);
   rest.forEach(k=>{const i=hh.indexOf(Math.min.apply(null,hh));C[i].push(k);hh[i]+=rows(k);});
   const box=(k,cols)=>{if(!vc(k))return '';const ch=CH[k]||{name:k,bg:['#242424','#bdb7ac']};
     return '<div class="chain" data-chain="'+k+'" style="background:'+ch.bg[0]+'55;border-color:'+ch.bg[1]+'88"><h2 style="color:'+ch.bg[1]+'">'+esc(ch.name)+'<small>'+vc(k)+' address'+(vc(k)===1?'':'es')+'</small></h2>'+
-      roleSect.map(x=>{const m=per[k].filter(n=>n.role===x[0]).sort((a,b)=>a.ev[0].s<b.ev[0].s?-1:1);return m.length?'<h5>'+x[1]+'</h5><div class="grid" style="grid-template-columns:repeat('+Math.min(cols,m.length)+',216px)">'+m.map(card).join('')+'</div>':'';}).join('')+'</div>';};
+      roleSect.map(x=>{const m=per[k].filter(n=>n.role===x[0]&&inchain(n)).sort((a,b)=>a.ev[0].s<b.ev[0].s?-1:1);return m.length?'<h5>'+x[1]+'</h5><div class="grid" style="grid-template-columns:repeat('+Math.min(cols,m.length)+',216px)">'+m.map(card).join('')+'</div>':'';}).join('')+'</div>';};
   const byc={};atk.forEach(n=>(byc[n.chain]=byc[n.chain]||[]).push(n));const nc=Object.keys(byc).length;
   const atkBox='<div class="atkbox"><h2>\u2605 Attacker wallets &amp; contracts<small>'+atk.length+' address'+(atk.length===1?'':'es')+' across '+nc+' chain'+(nc===1?'':'s')+', gathered here from every chain. They are tied to one another by on-chain fund flow \u2014 proven movements between these wallets. That a single operator controls them all is our inference, not proof.</small></h2>'+
     Object.keys(byc).sort((a,b)=>CH[a].name<CH[b].name?-1:1).map(c=>'<h5 style="color:'+CH[c].bg[1]+'">'+esc(CH[c].name)+'</h5><div class="grid" style="grid-template-columns:repeat('+Math.min(4,byc[c].length)+',216px)">'+byc[c].map(card).join('')+'</div>').join('')+'</div>';
+  const lane={};
+  Object.values(ON).filter(isOff).forEach(n=>{const k=n.role==='bridge'?BKEY(n.label):n.label,g=lane[k]||(lane[k]={role:n.role,name:n.role==='bridge'?(BNAME[k]||n.label):n.label,eps:[],chains:new Set()});g.eps.push(n);g.chains.add(n.chain);n.ev.filter(act).forEach(e=>(e.txs||[]).forEach(t=>t.chain&&g.chains.add(t.chain)));});
+  const ord={bridge:0,exchange:1,service:2},laneArr=Object.values(lane).sort((a,b)=>ord[a.role]-ord[b.role]||(a.name<b.name?-1:1));
+  const laneBox=g=>{const chs=[...g.chains].filter(c=>CH[c]).sort((a,b)=>CH[a].name<CH[b].name?-1:1),mv=chs.length>1?chs.map(c=>esc(CH[c].name)).join(' ⇄ '):(chs.length?esc(CH[chs[0]].name)+' ↔ off-chain':'off-chain');
+    return '<div class="obox o-'+g.role+'"><h4>'+esc(g.name)+' <span class="otype">'+OTYPE[g.role]+'</span></h4><div class="omv">'+mv+'</div><div class="grid" style="grid-template-columns:repeat('+Math.min(2,g.eps.length)+',200px)">'+g.eps.sort((a,b)=>a.ev[0].s<b.ev[0].s?-1:1).map(card).join('')+'</div></div>';};
+  const offLane=laneArr.length?'<div class="col"><div class="olane"><h3 class="olh">Off-chain hops</h3><p class="olsub">bridges, exchanges and swap services — used to move value between chains. Each shows its name, type and the chains it links.</p>'+laneArr.map(laneBox).join('')+'</div></div>':'';
   stage.style.zoom=1;
   const col=i=>C[i].length?'<div class="col">'+C[i].map(k=>box(k,2)).join('')+'</div>':'';
-  stage.innerHTML=col(0)+col(2)+'<div class="col">'+(centered?atkBox:box('eth',6))+'</div>'+col(3)+col(1);
+  stage.innerHTML=col(0)+col(2)+'<div class="col">'+(centered?atkBox:box('eth',6))+'</div>'+offLane+col(3)+col(1);
   els={};stage.querySelectorAll('.nd').forEach(el=>els[el.dataset.id]=el);
   stage.insertAdjacentHTML('afterbegin','<svg id="wires"></svg>');stage.insertAdjacentHTML('beforeend','<svg id="hov"></svg>');
   $('spot').textContent='\u2605 Fade everything else ('+atk.length+')';
